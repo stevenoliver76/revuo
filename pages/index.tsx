@@ -23,7 +23,7 @@ export default function Home() {
       <div className="bg-white bg-opacity-90 p-6 rounded shadow-md w-full max-w-xl z-10">
         {step === 1 && (
           <>
-            <h1 className="text-3xl font-bold mb-4">Your Annual Review with Adam</h1>
+            <h1 className="text-3xl font-bold mb-4">Your Upcoming Review with Adam</h1>
             <p className="text-gray-700 mb-6">
               Let’s help you get it booked — but first, a couple of quick questions to tailor your meeting.
             </p>
