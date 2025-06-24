@@ -24,7 +24,7 @@ export default function Home() {
         backgroundImage: 'url(/logo.png)',
         backgroundRepeat: 'no-repeat',
         backgroundPosition: 'center',
-        backgroundSize: '600px',
+        backgroundSize: '2400px',
       }}
     >
       <div className="bg-white bg-opacity-90 p-8 rounded-xl shadow-lg max-w-xl w-full space-y-6">
@@ -111,10 +111,10 @@ export default function Home() {
         {step === 4 && (
           <>
             <label className="block font-medium">
-              Is there anything specific you’d like to discuss during your upcoming review? Let me know below here
+              Is there anything specific you’d like to discuss during your upcoming review?
             </label>
             <textarea
-              placeholder="This helps us tailor your meeting"
+              placeholder="Let me know here"
               onChange={e => handleChange('q5', e.target.value)}
               className="w-full p-2 border rounded mt-2"
             />
