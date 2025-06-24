@@ -5,8 +5,6 @@ export default function Home() {
   const [formData, setFormData] = useState({
     q1: '',
     q2: '',
-    q3: '',
-    q4: '',
     q5: '',
     meetingType: ''
   });
@@ -64,12 +62,20 @@ export default function Home() {
                 onChange={e => handleChange('q1', e.target.value)}
               />
             )}
-            <button
-              onClick={() => setStep(3)}
-              className="bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-4 rounded"
-            >
-              Next
-            </button>
+            <div className="flex justify-between">
+              <button
+                onClick={() => setStep(1)}
+                className="text-sm text-gray-500 underline hover:text-gray-700"
+              >
+                Back
+              </button>
+              <button
+                onClick={() => setStep(3)}
+                className="bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-4 rounded"
+              >
+                Next
+              </button>
+            </div>
           </>
         )}
 
@@ -99,12 +105,20 @@ export default function Home() {
                 onChange={e => handleChange('q2', e.target.value)}
               />
             )}
-            <button
-              onClick={() => setStep(4)}
-              className="bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-4 rounded"
-            >
-              Next
-            </button>
+            <div className="flex justify-between">
+              <button
+                onClick={() => setStep(2)}
+                className="text-sm text-gray-500 underline hover:text-gray-700"
+              >
+                Back
+              </button>
+              <button
+                onClick={() => setStep(4)}
+                className="bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-4 rounded"
+              >
+                Next
+              </button>
+            </div>
           </>
         )}
 
@@ -118,12 +132,20 @@ export default function Home() {
               placeholder="This helps us prepare and tailor the meeting"
               onChange={e => handleChange('q5', e.target.value)}
             />
-            <button
-              onClick={() => setStep(5)}
-              className="bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-4 rounded"
-            >
-              Next
-            </button>
+            <div className="flex justify-between">
+              <button
+                onClick={() => setStep(3)}
+                className="text-sm text-gray-500 underline hover:text-gray-700"
+              >
+                Back
+              </button>
+              <button
+                onClick={() => setStep(5)}
+                className="bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-4 rounded"
+              >
+                Next
+              </button>
+            </div>
           </>
         )}
 
@@ -144,14 +166,22 @@ export default function Home() {
                 In Person
               </button>
             </div>
-            {formData.meetingType && (
+            <div className="flex justify-between">
               <button
-                onClick={() => setStep(6)}
-                className="bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-4 rounded"
+                onClick={() => setStep(4)}
+                className="text-sm text-gray-500 underline hover:text-gray-700"
               >
-                Book Your Meeting
+                Back
               </button>
-            )}
+              {formData.meetingType && (
+                <button
+                  onClick={() => setStep(6)}
+                  className="bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-4 rounded"
+                >
+                  Book Your Meeting
+                </button>
+              )}
+            </div>
           </>
         )}
 
@@ -188,6 +218,15 @@ export default function Home() {
                 </button>
               </p>
             )}
+
+            <div className="flex justify-center mt-4">
+              <button
+                onClick={() => setStep(5)}
+                className="text-sm text-gray-500 underline hover:text-gray-700"
+              >
+                Back
+              </button>
+            </div>
           </>
         )}
       </div>
