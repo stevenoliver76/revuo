@@ -24,7 +24,9 @@ export default function Home() {
         backgroundImage: 'url(/logo.png)',
         backgroundRepeat: 'no-repeat',
         backgroundPosition: 'center',
-        backgroundSize: '2400px',
+        backgroundSize: '1200px',
+        backgroundColor: 'rgba(255, 255, 255, 0.5)',
+        backgroundBlendMode: 'overlay'
       }}
     >
       <div className="bg-white bg-opacity-90 p-8 rounded-xl shadow-lg max-w-xl w-full space-y-6">
