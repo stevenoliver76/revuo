@@ -51,13 +51,13 @@ export default function Home() {
                 No
               </button>
               <button
-                onClick={() => handleChange('q1', '')}
-                className={`px-4 py-2 rounded ${formData.q1 !== 'No' && formData.q1 !== '' ? 'bg-orange-500 text-white' : 'bg-gray-200'}`}
+                onClick={() => handleChange('q1', 'Yes')}
+                className={`px-4 py-2 rounded ${formData.q1 === 'Yes' ? 'bg-orange-500 text-white' : 'bg-gray-200'}`}
               >
                 Yes
               </button>
             </div>
-            {formData.q1 !== 'No' && (
+            {formData.q1 === 'Yes' && (
               <textarea
                 className="w-full border rounded p-2 mb-4"
                 placeholder="Please specify..."
@@ -86,13 +86,13 @@ export default function Home() {
                 No
               </button>
               <button
-                onClick={() => handleChange('q2', '')}
-                className={`px-4 py-2 rounded ${formData.q2 !== 'No' && formData.q2 !== '' ? 'bg-orange-500 text-white' : 'bg-gray-200'}`}
+                onClick={() => handleChange('q2', 'Yes')}
+                className={`px-4 py-2 rounded ${formData.q2 === 'Yes' ? 'bg-orange-500 text-white' : 'bg-gray-200'}`}
               >
                 Yes
               </button>
             </div>
-            {formData.q2 !== 'No' && (
+            {formData.q2 === 'Yes' && (
               <textarea
                 className="w-full border rounded p-2 mb-4"
                 placeholder="Please specify..."
