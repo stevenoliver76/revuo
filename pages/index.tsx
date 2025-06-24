@@ -24,18 +24,18 @@ export default function Home() {
         backgroundImage: 'url(/logo.png)',
         backgroundRepeat: 'no-repeat',
         backgroundPosition: 'center',
-        backgroundSize: '400px'
+        backgroundSize: '600px',
       }}
     >
       <div className="bg-white bg-opacity-90 p-8 rounded-xl shadow-lg max-w-xl w-full space-y-6">
         {step === 1 && (
           <>
-            <h1 className="text-3xl font-bold text-center">Your Upcoming Review</h1>
+            <h1 className="text-3xl font-bold text-center">Your Upcoming Review with Adam</h1>
             <p className="text-center text-gray-600">
               Let’s help you get it booked — but first, a couple of quick questions to tailor your meeting.
             </p>
             <div className="text-center">
-              <button onClick={() => setStep(2)} className="mt-4 px-4 py-2 bg-orange-500 text-white rounded">
+              <button onClick={() => setStep(2)} className="mt-4 px-4 py-2 bg-orange-600 text-white rounded">
                 Start
               </button>
             </div>
@@ -70,7 +70,7 @@ export default function Home() {
             )}
             <div className="flex justify-between mt-4">
               <button onClick={() => setStep(1)}>Back</button>
-              <button onClick={() => setStep(3)}>Next</button>
+              <button onClick={() => setStep(3)} className="bg-orange-600 text-white px-4 py-2 rounded">Next</button>
             </div>
           </>
         )}
@@ -103,7 +103,7 @@ export default function Home() {
             )}
             <div className="flex justify-between mt-4">
               <button onClick={() => setStep(2)}>Back</button>
-              <button onClick={() => setStep(4)}>Next</button>
+              <button onClick={() => setStep(4)} className="bg-orange-600 text-white px-4 py-2 rounded">Next</button>
             </div>
           </>
         )}
@@ -111,7 +111,7 @@ export default function Home() {
         {step === 4 && (
           <>
             <label className="block font-medium">
-              Is there anything specific you’d like to discuss during your upcoming review?
+              Is there anything specific you’d like to discuss during your upcoming review? Let me know below here
             </label>
             <textarea
               placeholder="This helps us tailor your meeting"
@@ -120,7 +120,7 @@ export default function Home() {
             />
             <div className="flex justify-between mt-4">
               <button onClick={() => setStep(3)}>Back</button>
-              <button onClick={() => setStep(5)}>Next</button>
+              <button onClick={() => setStep(5)} className="bg-orange-600 text-white px-4 py-2 rounded">Next</button>
             </div>
           </>
         )}
@@ -157,15 +157,15 @@ export default function Home() {
           <>
             <label className="block font-medium">Where would you prefer to meet?</label>
             <div className="flex flex-col gap-2 mt-2">
-              <button onClick={() => handleChange('location', 'Home')} className="bg-orange-500 text-white px-4 py-2 rounded">
-                My home address
-              </button>
-              <button onClick={() => handleChange('location', 'Harvest')} className="bg-orange-500 text-white px-4 py-2 rounded">
-                Harvest Associates
-              </button>
-              <button onClick={() => handleChange('location', 'Other')} className="bg-orange-500 text-white px-4 py-2 rounded">
-                Another location
-              </button>
+              {['Home', 'Harvest', 'Other'].map(option => (
+                <button
+                  key={option}
+                  onClick={() => handleChange('location', option)}
+                  className={`px-4 py-2 rounded ${formData.location === option ? 'bg-orange-600 text-white' : 'bg-gray-200'}`}
+                >
+                  {option === 'Home' ? 'My home address' : option === 'Harvest' ? 'Harvest Associates' : 'Another location'}
+                </button>
+              ))}
             </div>
             {formData.location === 'Other' && (
               <textarea
