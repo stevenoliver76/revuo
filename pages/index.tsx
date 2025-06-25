@@ -60,7 +60,7 @@ export default function ReviewPortal() {
         backgroundColor: 'rgba(255, 255, 255, 0.5)',
       }}
     >
-      <div className="bg-white bg-opacity-90 shadow-xl rounded-xl p-8 w-full max-w-2xl relative z-10">
+      <div className="bg-white bg-opacity-70 shadow-xl rounded-xl p-8 w-full max-w-2xl relative z-10">
         {step === 1 && (
           <>
             <h1 className="text-3xl font-bold mb-4 text-center">Your Upcoming Review</h1>
@@ -108,32 +108,37 @@ export default function ReviewPortal() {
         )}
 
         {step === allQuestions.length + 2 && (
-          <>
-            <label className="block font-medium mb-2">How would you like to meet?</label>
-            <div className="flex space-x-4 mb-4">
-              <button
-                onClick={() => setMeetingType('virtual')}
-                className={`px-4 py-2 border rounded ${meetingType === 'virtual' ? 'bg-orange-600 text-white' : ''}`}
-              >
-                Video Call
-              </button>
-              <button
-                onClick={() => setMeetingType('in_person')}
-                className={`px-4 py-2 border rounded ${meetingType === 'in_person' ? 'bg-orange-600 text-white' : ''}`}
-              >
-                In Person
-              </button>
-            </div>
-            {meetingType && (
-              <button
-                onClick={() => setStep(step + 1)}
-                className="bg-orange-600 hover:bg-orange-700 text-white px-6 py-2 rounded w-full"
-              >
-                Book Your Meeting
-              </button>
-            )}
-          </>
-        )}
+  <>
+    <label className="block font-medium mb-4 text-center text-lg">How would you like to meet?</label>
+    <div className="flex justify-center space-x-4 mb-6">
+      <button
+        onClick={() => setMeetingType('virtual')}
+        className={`px-6 py-2 rounded font-medium ${
+          meetingType === 'virtual' ? 'bg-orange-600 text-white' : 'bg-white border border-orange-600 text-orange-600'
+        }`}
+      >
+        Video Call
+      </button>
+      <button
+        onClick={() => setMeetingType('in_person')}
+        className={`px-6 py-2 rounded font-medium ${
+          meetingType === 'in_person' ? 'bg-orange-600 text-white' : 'bg-white border border-orange-600 text-orange-600'
+        }`}
+      >
+        In Person
+      </button>
+    </div>
+    {meetingType && (
+      <button
+        onClick={() => setStep(step + 1)}
+        className="bg-orange-600 hover:bg-orange-700 text-white px-6 py-3 rounded w-full"
+      >
+        Book Your Meeting
+      </button>
+    )}
+  </>
+)}
+
 
         {step === allQuestions.length + 3 && (
           <>
