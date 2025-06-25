@@ -92,7 +92,7 @@ export default function ReviewPortal() {
         backgroundColor: 'rgba(255,255,255,0.5)',
       }}
     >
-      <div className="bg-white bg-opacity-50 rounded-xl shadow-lg p-8 max-w-2xl w-full">
+      <div className="bg-white bg-opacity-95 rounded-xl shadow-lg p-8 max-w-2xl w-full">
         {step === 1 && (
           <>
             <h1 className="text-3xl font-bold mb-4 text-center">Your Upcoming Review</h1>
