@@ -1,73 +1,56 @@
-// pages/index.tsx
-
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { supabase } from '../lib/supabase';
 
-const defaultQuestions = [
-  { id: 'q1', text: 'Has anything changed in your personal or financial situation?' },
-  { id: 'q2', text: 'Do you have any new financial goals?' },
-  { id: 'q3', text: 'Are you expecting any major life events?' },
-  { id: 'q4', text: 'Are you satisfied with your current investment strategy?' },
-  { id: 'q5', text: 'Would you like to review your insurance coverage?' },
-];
+const QUESTIONS = {
+  q1: 'Have there been any recent changes to your personal or financial situation?',
+  q2: 'Do you expect any significant events or expenses in the next 12–24 months?',
+  q3: 'Has your attitude to investment risk changed?',
+  q4: 'Is your current income level meeting your needs?',
+  q5: 'Is there anything specific you’d like to discuss during your upcoming review?'
+};
 
 export default function Home() {
   const router = useRouter();
-  const { client_id } = router.query;
-
-  const [step, setStep] = useState(1);
-  const [formData, setFormData] = useState<any>({
-    meetingType: 'in_person',
-    location: '',
-    answers: {},
-  });
-  const [selectedQuestions, setSelectedQuestions] = useState<any[]>([]);
-  const [customQuestion, setCustomQuestion] = useState<string | null>(null);
+  const [step, setStep] = useState(0);
+  const [selectedQuestions, setSelectedQuestions] = useState<string[]>([]);
+  const [answers, setAnswers] = useState<{ [key: string]: string }>({});
+  const [customQuestion, setCustomQuestion] = useState('');
+  const [meetingType, setMeetingType] = useState<'virtual' | 'in_person' | null>(null);
+  const [location, setLocation] = useState('');
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    if (!client_id) return;
+  const clientId = router.query.client_id as string;
 
-    const fetchReviewConfig = async () => {
+  useEffect(() => {
+    const fetchConfig = async () => {
+      if (!clientId) return;
+
       const { data, error } = await supabase
         .from('review_configs')
-        .select('selected_questions, custom_question')
-        .eq('client_id', client_id)
+        .select('*')
+        .eq('client_id', clientId)
         .single();
 
-      if (error) {
-        console.error('Error fetching review config:', error);
-        return;
+      if (data) {
+        setSelectedQuestions(data.selected_questions || []);
+        setCustomQuestion(data.custom_question || '');
       }
 
-      const selected = defaultQuestions.filter(q =>
-        data.selected_questions.includes(q.id)
-      );
-
-      setSelectedQuestions(selected);
-      setCustomQuestion(data.custom_question);
       setLoading(false);
     };
 
-    fetchReviewConfig();
-  }, [client_id]);
+    fetchConfig();
+  }, [clientId]);
+
+  const currentKey = selectedQuestions[step - 1];
+
+  const handleAnswer = (value: string) => {
+    setAnswers({ ...answers, [currentKey]: value });
+  };
 
   if (loading) {
-    return (
-      <main
-        className="min-h-screen flex items-center justify-center"
-        style={{
-          backgroundImage: 'url(/logo.png)',
-          backgroundRepeat: 'no-repeat',
-          backgroundPosition: 'center',
-          backgroundSize: '1200px',
-          backgroundColor: 'rgba(255, 255, 255, 0.5)',
-        }}
-      >
-        <p className="text-xl">Loading...</p>
-      </main>
-    );
+    return <div className="flex justify-center items-center h-screen">Loading...</div>;
   }
 
   return (
@@ -77,117 +60,70 @@ export default function Home() {
         backgroundImage: 'url(/logo.png)',
         backgroundRepeat: 'no-repeat',
         backgroundPosition: 'center',
-        backgroundSize: '2400px',
+        backgroundSize: '1200px',
         backgroundColor: 'rgba(255, 255, 255, 0.5)',
       }}
     >
-      <div className="bg-white bg-opacity-90 max-w-xl w-full p-8 rounded shadow-lg">
-        {step === 1 && (
+      <div className="bg-white bg-opacity-90 shadow-xl p-6 rounded-lg max-w-xl w-full text-center">
+        {step === 0 && (
           <>
-            <h1 className="text-3xl font-bold mb-4 text-center">
-              Your Upcoming Review
-            </h1>
-            <p className="text-gray-700 mb-6 text-center">
+            <h1 className="text-2xl font-bold mb-4">Your Upcoming Review</h1>
+            <p className="mb-6 text-gray-700">
               Let’s help you get it booked — but first, a couple of quick questions to tailor your meeting.
             </p>
-            <div className="flex justify-center">
-              <button
-                onClick={() => setStep(2)}
-                className="bg-orange-500 text-white px-6 py-2 rounded hover:bg-orange-600"
-              >
-                Start
-              </button>
-            </div>
+            <button
+              onClick={() => setStep(1)}
+              className="bg-orange-600 text-white px-6 py-2 rounded hover:bg-orange-700"
+            >
+              Start
+            </button>
           </>
         )}
 
-        {step === 2 && selectedQuestions.length > 0 && (
+        {step > 0 && step <= selectedQuestions.length && (
           <>
-            <h2 className="text-xl font-semibold mb-4 text-center">
-              A few quick questions
-            </h2>
-            {selectedQuestions.map((q, idx) => (
-              <div key={q.id} className="mb-4">
-                <p className="mb-2 font-medium">{q.text}</p>
-                <div className="flex gap-4 justify-center">
-                  <button
-                    className={`px-4 py-2 rounded ${
-                      formData.answers[q.id] === 'yes'
-                        ? 'bg-orange-500 text-white'
-                        : 'bg-gray-200'
-                    }`}
-                    onClick={() =>
-                      setFormData({
-                        ...formData,
-                        answers: { ...formData.answers, [q.id]: 'yes' },
-                      })
-                    }
-                  >
-                    Yes
-                  </button>
-                  <button
-                    className={`px-4 py-2 rounded ${
-                      formData.answers[q.id] === 'no'
-                        ? 'bg-orange-500 text-white'
-                        : 'bg-gray-200'
-                    }`}
-                    onClick={() =>
-                      setFormData({
-                        ...formData,
-                        answers: { ...formData.answers, [q.id]: 'no' },
-                      })
-                    }
-                  >
-                    No
-                  </button>
-                </div>
-                {formData.answers[q.id] === 'yes' && (
-                  <input
-                    type="text"
-                    placeholder="Please specify"
-                    className="mt-2 p-2 w-full border rounded"
-                    value={formData.answers[`${q.id}_detail`] || ''}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        answers: {
-                          ...formData.answers,
-                          [`${q.id}_detail`]: e.target.value,
-                        },
-                      })
-                    }
-                  />
-                )}
-              </div>
-            ))}
+            <h2 className="text-lg font-semibold mb-4">{QUESTIONS[currentKey]}</h2>
+            <div className="flex justify-center gap-4 mb-4">
+              <button
+                onClick={() => handleAnswer('Yes')}
+                className={`px-4 py-2 rounded border ${
+                  answers[currentKey] === 'Yes' ? 'bg-orange-600 text-white' : 'bg-white'
+                }`}
+              >
+                Yes
+              </button>
+              <button
+                onClick={() => handleAnswer('No')}
+                className={`px-4 py-2 rounded border ${
+                  answers[currentKey] === 'No' ? 'bg-orange-600 text-white' : 'bg-white'
+                }`}
+              >
+                No
+              </button>
+            </div>
 
-            {customQuestion && (
-              <div className="mb-4">
-                <p className="mb-2 font-medium">{customQuestion}</p>
-                <input
-                  type="text"
-                  className="p-2 w-full border rounded"
-                  value={formData.answers['custom'] || ''}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      answers: { ...formData.answers, custom: e.target.value },
-                    })
-                  }
-                />
-              </div>
+            {answers[currentKey] === 'Yes' && (
+              <textarea
+                className="w-full border rounded p-2 mb-4"
+                placeholder="Please specify..."
+                value={answers[`${currentKey}_detail`] || ''}
+                onChange={(e) =>
+                  setAnswers({ ...answers, [`${currentKey}_detail`]: e.target.value })
+                }
+              />
             )}
 
-            <div className="flex justify-between mt-6">
+            <div className="flex justify-between mt-4">
               <button
                 onClick={() => setStep(step - 1)}
-                className="text-gray-600 underline"
+                className="text-gray-500 underline"
+                disabled={step === 1}
               >
                 Back
               </button>
               <button
-                onClick={() => setStep(3)}
-                className="bg-orange-500 text-white px-6 py-2 rounded hover:bg-orange-600"
+                onClick={() => setStep(step + 1)}
+                className="bg-orange-600 text-white px-4 py-2 rounded hover:bg-orange-700"
               >
                 Next
               </button>
@@ -195,7 +131,75 @@ export default function Home() {
           </>
         )}
 
-        {/* You can continue to step 3 logic below (meeting type, calendar, etc.) unchanged */}
+        {step === selectedQuestions.length + 1 && customQuestion && (
+          <>
+            <h2 className="text-lg font-semibold mb-4">{customQuestion}</h2>
+            <textarea
+              className="w-full border rounded p-2 mb-4"
+              placeholder="Type your response..."
+              value={answers.custom || ''}
+              onChange={(e) => setAnswers({ ...answers, custom: e.target.value })}
+            />
+            <div className="flex justify-between mt-4">
+              <button
+                onClick={() => setStep(step - 1)}
+                className="text-gray-500 underline"
+              >
+                Back
+              </button>
+              <button
+                onClick={() => setStep(step + 1)}
+                className="bg-orange-600 text-white px-4 py-2 rounded hover:bg-orange-700"
+              >
+                Next
+              </button>
+            </div>
+          </>
+        )}
+
+        {step === selectedQuestions.length + (customQuestion ? 2 : 1) && (
+          <>
+            <h2 className="text-lg font-semibold mb-4">How would you like to meet?</h2>
+            <div className="flex justify-center gap-4 mb-4">
+              <button
+                onClick={() => setMeetingType('virtual')}
+                className={`px-4 py-2 rounded border ${
+                  meetingType === 'virtual' ? 'bg-orange-600 text-white' : 'bg-white'
+                }`}
+              >
+                Video Call
+              </button>
+              <button
+                onClick={() => setMeetingType('in_person')}
+                className={`px-4 py-2 rounded border ${
+                  meetingType === 'in_person' ? 'bg-orange-600 text-white' : 'bg-white'
+                }`}
+              >
+                In Person
+              </button>
+            </div>
+
+            {meetingType === 'in_person' && (
+              <div className="mb-4">
+                <label className="block mb-2 font-medium">Select location:</label>
+                <select
+                  className="w-full border rounded p-2"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                >
+                  <option value="">Choose one</option>
+                  <option value="home">My Home Address</option>
+                  <option value="office">Harvest Associates</option>
+                  <option value="other">Another Location (specify in notes)</option>
+                </select>
+              </div>
+            )}
+
+            <button className="bg-orange-600 text-white px-6 py-2 rounded hover:bg-orange-700">
+              Book Your Meeting
+            </button>
+          </>
+        )}
       </div>
     </main>
   );
