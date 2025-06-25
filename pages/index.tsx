@@ -82,7 +82,7 @@ export default function Home() {
 
         {step > 0 && step <= selectedQuestions.length && (
           <>
-            <h2 className="text-lg font-semibold mb-4">{QUESTIONS[currentKey]}</h2>
+            <h2 className="text-lg font-semibold mb-4">{QUESTIONS[currentKey as keyof typeof QUESTIONS]}</h2>
             <div className="flex justify-center gap-4 mb-4">
               <button
                 onClick={() => handleAnswer('Yes')}
