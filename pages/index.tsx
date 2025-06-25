@@ -1,224 +1,173 @@
-import { useState } from 'react';
+// pages/index.tsx
+import { useEffect, useState } from 'react';
+import { supabase } from '../lib/supabase';
 
-export default function Home() {
+const questionBank: Record<string, string> = {
+  changes: 'Have there been any recent changes to your personal or financial situation?',
+  events: 'Do you expect any significant events or expenses in the next 12–24 months?',
+  risk: 'Has your attitude to investment risk changed?',
+  income: 'Is your current income level meeting your needs?',
+  topics: 'Is there anything specific you’d like to discuss during your upcoming review?'
+};
+
+export default function ReviewPortal() {
   const [step, setStep] = useState(1);
-  const [formData, setFormData] = useState({
-    q1: '',
-    q2: '',
-    q5: '',
-    meetingType: '',
-    location: '',
-    customLocationNote: ''
-  });
+  const [questionsToShow, setQuestionsToShow] = useState<string[]>([]);
+  const [customQuestion, setCustomQuestion] = useState('');
+  const [formData, setFormData] = useState<Record<string, string>>({});
+  const [meetingType, setMeetingType] = useState('');
 
-  const handleChange = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+  const [loading, setLoading] = useState(true);
+
+  // Load saved config
+  useEffect(() => {
+    const fetchConfig = async () => {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from('review_configs')
+        .select('*')
+        .eq('adviser_id', 'adamfraser')
+        .eq('client_id', 'demo-client-1')
+        .single();
+
+      if (error) {
+        console.error('Error loading config:', error.message);
+        setLoading(false);
+        return;
+      }
+
+      setQuestionsToShow(data.selected_questions || []);
+      setCustomQuestion(data.custom_question || '');
+      setLoading(false);
+    };
+
+    fetchConfig();
+  }, []);
+
+  const handleChange = (key: string, value: string) => {
+    setFormData(prev => ({ ...prev, [key]: value }));
   };
 
-  const isYes = (value: string) => value && value !== 'No';
+  const allQuestions = [...questionsToShow];
+  if (customQuestion) allQuestions.push('custom');
+
+  if (loading) {
+    return <p className="text-center mt-10">Loading review form...</p>;
+  }
 
   return (
-    <main
-      className="min-h-screen bg-cover bg-center flex items-center justify-center px-4"
-      style={{
-        backgroundImage: 'url(/logo.png)',
-        backgroundRepeat: 'no-repeat',
-        backgroundPosition: 'center',
-        backgroundSize: '1200px',
-        backgroundColor: 'rgba(255, 255, 255, 0.5)',
-        backgroundBlendMode: 'overlay'
-      }}
-    >
-      <div className="bg-white bg-opacity-90 p-8 rounded-xl shadow-lg max-w-xl w-full space-y-6">
+    <main className="min-h-screen bg-gray-100 flex items-center justify-center px-4">
+      <div className="bg-white shadow-lg rounded-xl p-8 w-full max-w-xl relative">
+        <img
+          src="/logo.png"
+          alt="Logo"
+          className="absolute top-1/2 left-1/2 opacity-40 transform -translate-x-1/2 -translate-y-1/2 w-[400px] pointer-events-none select-none"
+        />
         {step === 1 && (
           <>
-            <h1 className="text-3xl font-bold text-center">Your Upcoming Review with Adam</h1>
-            <p className="text-center text-gray-600">
+            <h1 className="text-2xl font-bold mb-4 text-center">Your Upcoming Review</h1>
+            <p className="mb-6 text-center text-gray-700">
               Let’s help you get it booked — but first, a couple of quick questions to tailor your meeting.
             </p>
             <div className="text-center">
-              <button onClick={() => setStep(2)} className="mt-4 px-4 py-2 bg-orange-600 text-white rounded">
+              <button
+                onClick={() => setStep(2)}
+                className="bg-orange-600 hover:bg-orange-700 text-white px-6 py-2 rounded"
+              >
                 Start
               </button>
             </div>
           </>
         )}
 
-        {step === 2 && (
+        {step > 1 && step <= allQuestions.length + 1 && (
           <>
-            <label className="block font-medium">
-              Any recent changes to your personal or financial situation?
-            </label>
-            <div className="flex gap-4 mt-2 justify-center">
-              <button
-                onClick={() => handleChange('q1', 'No')}
-                className={`px-4 py-2 rounded ${formData.q1 === 'No' ? 'bg-orange-600 text-white' : 'bg-gray-200'}`}
-              >
-                No
-              </button>
-              <button
-                onClick={() => handleChange('q1', 'Yes')}
-                className={`px-4 py-2 rounded ${isYes(formData.q1) ? 'bg-orange-600 text-white' : 'bg-gray-200'}`}
-              >
-                Yes
-              </button>
-            </div>
-            {isYes(formData.q1) && (
-              <textarea
-                placeholder="Please specify..."
-                onChange={e => handleChange('q1', e.target.value)}
-                className="w-full mt-3 p-2 border rounded"
-              />
-            )}
-            <div className="flex justify-between mt-4">
-              <button onClick={() => setStep(1)}>Back</button>
-              <button onClick={() => setStep(3)} className="bg-orange-600 text-white px-4 py-2 rounded">Next</button>
-            </div>
-          </>
-        )}
-
-        {step === 3 && (
-          <>
-            <label className="block font-medium">
-              Do you expect significant expenses in the next 12–24 months?
-            </label>
-            <div className="flex gap-4 mt-2 justify-center">
-              <button
-                onClick={() => handleChange('q2', 'No')}
-                className={`px-4 py-2 rounded ${formData.q2 === 'No' ? 'bg-orange-600 text-white' : 'bg-gray-200'}`}
-              >
-                No
-              </button>
-              <button
-                onClick={() => handleChange('q2', 'Yes')}
-                className={`px-4 py-2 rounded ${isYes(formData.q2) ? 'bg-orange-600 text-white' : 'bg-gray-200'}`}
-              >
-                Yes
-              </button>
-            </div>
-            {isYes(formData.q2) && (
-              <textarea
-                placeholder="Please specify..."
-                onChange={e => handleChange('q2', e.target.value)}
-                className="w-full mt-3 p-2 border rounded"
-              />
-            )}
-            <div className="flex justify-between mt-4">
-              <button onClick={() => setStep(2)}>Back</button>
-              <button onClick={() => setStep(4)} className="bg-orange-600 text-white px-4 py-2 rounded">Next</button>
-            </div>
-          </>
-        )}
-
-        {step === 4 && (
-          <>
-            <label className="block font-medium">
-              Is there anything specific you’d like to discuss during your upcoming review?
+            <label className="block font-medium mb-2">
+              {allQuestions[step - 2] === 'custom'
+                ? customQuestion
+                : questionBank[allQuestions[step - 2]]}
             </label>
             <textarea
-              placeholder="Let me know here"
-              onChange={e => handleChange('q5', e.target.value)}
-              className="w-full p-2 border rounded mt-2"
+              className="w-full border rounded p-2 mb-4"
+              placeholder="Your response..."
+              onChange={e => handleChange(allQuestions[step - 2], e.target.value)}
             />
-            <div className="flex justify-between mt-4">
-              <button onClick={() => setStep(3)}>Back</button>
-              <button onClick={() => setStep(5)} className="bg-orange-600 text-white px-4 py-2 rounded">Next</button>
+            <div className="flex justify-between">
+              <button
+                onClick={() => setStep(prev => prev - 1)}
+                className="text-gray-600 underline"
+              >
+                Back
+              </button>
+              <button
+                onClick={() => setStep(prev => prev + 1)}
+                className="bg-orange-600 hover:bg-orange-700 text-white px-6 py-2 rounded"
+              >
+                Next
+              </button>
             </div>
           </>
         )}
 
-        {step === 5 && (
+        {step === allQuestions.length + 2 && (
           <>
-            <label className="block font-medium">How would you like to meet?</label>
-            <div className="flex gap-4 mt-2 justify-center">
+            <label className="block font-medium mb-2">How would you like to meet?</label>
+            <div className="flex space-x-4 mb-4">
               <button
-                onClick={() => handleChange('meetingType', 'virtual')}
-                className={`px-4 py-2 rounded ${formData.meetingType === 'virtual' ? 'bg-orange-600 text-white' : 'bg-gray-200'}`}
+                onClick={() => setMeetingType('virtual')}
+                className={`px-4 py-2 border rounded ${meetingType === 'virtual' ? 'bg-orange-600 text-white' : ''}`}
               >
                 Video Call
               </button>
               <button
-                onClick={() => handleChange('meetingType', 'in_person')}
-                className={`px-4 py-2 rounded ${formData.meetingType === 'in_person' ? 'bg-orange-600 text-white' : 'bg-gray-200'}`}
+                onClick={() => setMeetingType('in_person')}
+                className={`px-4 py-2 border rounded ${meetingType === 'in_person' ? 'bg-orange-600 text-white' : ''}`}
               >
                 In Person
               </button>
             </div>
-            {formData.meetingType && (
-              <div className="flex justify-between mt-4">
-                <button onClick={() => setStep(4)}>Back</button>
-                <button onClick={() => setStep(formData.meetingType === 'in_person' ? 6 : 7)} className="bg-orange-600 text-white px-4 py-2 rounded">
-                  Next
-                </button>
-              </div>
+            {meetingType && (
+              <button
+                onClick={() => setStep(step + 1)}
+                className="bg-orange-600 hover:bg-orange-700 text-white px-6 py-2 rounded w-full"
+              >
+                Book Your Meeting
+              </button>
             )}
           </>
         )}
 
-        {step === 6 && formData.meetingType === 'in_person' && (
-          <>
-            <label className="block font-medium">Where would you prefer to meet?</label>
-            <div className="flex flex-col gap-2 mt-2">
-              {['Home', 'Harvest', 'Other'].map(option => (
-                <button
-                  key={option}
-                  onClick={() => handleChange('location', option)}
-                  className={`px-4 py-2 rounded ${formData.location === option ? 'bg-orange-600 text-white' : 'bg-gray-200'}`}
-                >
-                  {option === 'Home' ? 'My home address' : option === 'Harvest' ? 'Harvest Associates' : 'Another location'}
-                </button>
-              ))}
-            </div>
-            {formData.location === 'Other' && (
-              <textarea
-                placeholder="Please specify..."
-                onChange={e => handleChange('customLocationNote', e.target.value)}
-                className="w-full mt-2 p-2 border rounded"
-              />
-            )}
-            <div className="flex justify-between mt-4">
-              <button onClick={() => setStep(5)}>Back</button>
-              <button onClick={() => setStep(7)} className="bg-orange-600 text-white px-4 py-2 rounded">Next</button>
-            </div>
-          </>
-        )}
-
-        {step === 7 && (
+        {step === allQuestions.length + 3 && (
           <>
             <h2 className="text-xl font-semibold mb-2 text-center">Choose a time that works for you</h2>
             <iframe
-              src={`https://cal.com/adamfraser/${formData.meetingType}`}
+              src={`https://cal.com/adamfraser/${meetingType}`}
               className="w-full h-[700px] border-none"
               title="Booking"
             />
-            {formData.meetingType === 'in_person' && (
-              <p className="text-sm text-center mt-4">
-                Don’t see a time that works?{' '}
-                <button
-                  onClick={() => {
-                    handleChange('meetingType', 'virtual');
-                    setStep(7);
-                  }}
-                  className="underline text-blue-600 hover:text-blue-800"
-                >
-                  Try a video call instead
-                </button>
-              </p>
-            )}
-            {formData.meetingType === 'virtual' && (
-              <p className="text-sm text-center mt-4">
-                Prefer to meet in person?{' '}
-                <button
-                  onClick={() => {
-                    handleChange('meetingType', 'in_person');
-                    setStep(6);
-                  }}
-                  className="underline text-blue-600 hover:text-blue-800"
-                >
-                  See in-person availability
-                </button>
-              </p>
-            )}
+            <p className="text-sm text-center mt-4">
+              {meetingType === 'in_person' ? (
+                <>
+                  Don’t see a time that works?{' '}
+                  <button
+                    onClick={() => setMeetingType('virtual')}
+                    className="underline text-blue-600 hover:text-blue-800"
+                  >
+                    Try a video call instead
+                  </button>
+                </>
+              ) : (
+                <>
+                  Prefer to meet in person?{' '}
+                  <button
+                    onClick={() => setMeetingType('in_person')}
+                    className="underline text-blue-600 hover:text-blue-800"
+                  >
+                    See in-person availability
+                  </button>
+                </>
+              )}
+            </p>
           </>
         )}
       </div>
