@@ -92,7 +92,7 @@ export default function AdminPage() {
           disabled={loading}
           className="bg-orange-600 hover:bg-orange-700 text-white font-semibold px-6 py-2 rounded w-full"
         >
-          {loading ? 'Saving...' : 'Save Config to Supabase'}
+          {loading ? 'Saving...' : 'Save Review Preferences'}
         </button>
 
         {success && (
