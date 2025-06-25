@@ -1,6 +1,6 @@
 // pages/admin.tsx
-
 import { useState } from 'react';
+import { supabase } from '../lib/supabase';
 
 export default function AdminPage() {
   const [selectedQuestions, setSelectedQuestions] = useState<string[]>([
@@ -11,36 +11,44 @@ export default function AdminPage() {
     'topics',
   ]);
   const [customQuestion, setCustomQuestion] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
 
   const questions = [
-    {
-      id: 'changes',
-      label: 'Have there been any recent changes to your personal or financial situation?',
-    },
-    {
-      id: 'events',
-      label: 'Do you expect any significant events or expenses in the next 12–24 months?',
-    },
-    {
-      id: 'risk',
-      label: 'Has your attitude to investment risk changed?',
-    },
-    {
-      id: 'income',
-      label: 'Is your current income level meeting your needs?',
-    },
-    {
-      id: 'topics',
-      label: 'Is there anything specific you’d like to discuss during your upcoming review?',
-    },
+    { id: 'changes', label: 'Have there been any recent changes to your personal or financial situation?' },
+    { id: 'events', label: 'Do you expect any significant events or expenses in the next 12–24 months?' },
+    { id: 'risk', label: 'Has your attitude to investment risk changed?' },
+    { id: 'income', label: 'Is your current income level meeting your needs?' },
+    { id: 'topics', label: 'Is there anything specific you’d like to discuss during your upcoming review?' }
   ];
 
   const handleToggle = (id: string) => {
     setSelectedQuestions(prev =>
-      prev.includes(id)
-        ? prev.filter(q => q !== id)
-        : [...prev, id]
+      prev.includes(id) ? prev.filter(q => q !== id) : [...prev, id]
     );
+  };
+
+  const handleSave = async () => {
+    setLoading(true);
+    setSuccess(false);
+
+    const { data, error } = await supabase.from('review_configs').insert([
+      {
+        adviser_id: 'adamfraser',     // Hardcoded for now — can be dynamic later
+        client_id: 'demo-client-1',   // Demo client
+        selected_questions: selectedQuestions,
+        custom_question: customQuestion,
+      }
+    ]);
+
+    if (error) {
+      console.error('❌ Error saving to Supabase:', error.message);
+    } else {
+      console.log('✅ Saved successfully:', data);
+      setSuccess(true);
+    }
+
+    setLoading(false);
   };
 
   return (
@@ -80,11 +88,16 @@ export default function AdminPage() {
         </div>
 
         <button
-          onClick={() => alert('Preview coming soon')}
+          onClick={handleSave}
+          disabled={loading}
           className="bg-orange-600 hover:bg-orange-700 text-white font-semibold px-6 py-2 rounded w-full"
         >
-          Preview Client Review
+          {loading ? 'Saving...' : 'Save Config to Supabase'}
         </button>
+
+        {success && (
+          <p className="text-green-600 text-center mt-4">✅ Configuration saved successfully!</p>
+        )}
       </div>
     </main>
   );
