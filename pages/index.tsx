@@ -2,6 +2,32 @@
 
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { supabase } from '../lib/supabase';
+import { useEffect } from 'react';
+
+useEffect(() => {
+  const fetchConfig = async () => {
+    const clientId = new URLSearchParams(window.location.search).get('client_id');
+    if (clientId) {
+      const { data, error } = await supabase
+        .from('review_configs')
+        .select('*')
+        .eq('client_id', clientId)
+        .single();
+
+      if (data) {
+        setSelectedQuestions(data.selected_questions || []);
+        if (data.custom_question) {
+          setCustomQuestion(data.custom_question);
+        }
+      } else {
+        console.error('Config fetch error:', error);
+      }
+    }
+  };
+
+  fetchConfig();
+}, []);
 
 const QUESTIONS: Record<string, string> = {
   q1: 'Have there been any major changes in your income or expenses?',
