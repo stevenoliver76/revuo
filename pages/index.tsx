@@ -61,7 +61,7 @@ export default function Home() {
           backgroundImage: 'url(/logo.png)',
           backgroundRepeat: 'no-repeat',
           backgroundPosition: 'center',
-          backgroundSize: '2400px',
+          backgroundSize: '1200px',
           backgroundColor: 'rgba(255, 255, 255, 0.5)',
         }}
       >
@@ -77,7 +77,7 @@ export default function Home() {
         backgroundImage: 'url(/logo.png)',
         backgroundRepeat: 'no-repeat',
         backgroundPosition: 'center',
-        backgroundSize: '1200px',
+        backgroundSize: '2400px',
         backgroundColor: 'rgba(255, 255, 255, 0.5)',
       }}
     >
