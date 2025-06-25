@@ -1,4 +1,3 @@
-// pages/index.tsx
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 
@@ -16,10 +15,9 @@ export default function ReviewPortal() {
   const [customQuestion, setCustomQuestion] = useState('');
   const [formData, setFormData] = useState<Record<string, string>>({});
   const [meetingType, setMeetingType] = useState('');
-
   const [loading, setLoading] = useState(true);
 
-  // Load saved config
+  // Load config for a test client
   useEffect(() => {
     const fetchConfig = async () => {
       setLoading(true);
@@ -56,16 +54,17 @@ export default function ReviewPortal() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-100 flex items-center justify-center px-4">
-      <div className="bg-white shadow-lg rounded-xl p-8 w-full max-w-xl relative">
-        <img
-          src="/logo.png"
-          alt="Logo"
-          className="absolute top-1/2 left-1/2 opacity-40 transform -translate-x-1/2 -translate-y-1/2 w-[400px] pointer-events-none select-none"
-        />
+    <main className="min-h-screen bg-gray-100 flex items-center justify-center px-4 relative overflow-hidden">
+      <img
+        src="/logo.png"
+        alt="Logo"
+        className="absolute opacity-50 w-[800px] max-w-[90%] top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 pointer-events-none select-none"
+      />
+
+      <div className="bg-white bg-opacity-90 shadow-xl rounded-xl p-8 w-full max-w-2xl relative z-10">
         {step === 1 && (
           <>
-            <h1 className="text-2xl font-bold mb-4 text-center">Your Upcoming Review</h1>
+            <h1 className="text-3xl font-bold mb-4 text-center">Your Upcoming Review</h1>
             <p className="mb-6 text-center text-gray-700">
               Let’s help you get it booked — but first, a couple of quick questions to tailor your meeting.
             </p>
