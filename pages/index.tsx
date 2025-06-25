@@ -17,10 +17,8 @@ export default function ReviewPortal() {
   const [meetingType, setMeetingType] = useState('');
   const [loading, setLoading] = useState(true);
 
-  // Load config for a test client
   useEffect(() => {
     const fetchConfig = async () => {
-      setLoading(true);
       const { data, error } = await supabase
         .from('review_configs')
         .select('*')
@@ -49,18 +47,19 @@ export default function ReviewPortal() {
   const allQuestions = [...questionsToShow];
   if (customQuestion) allQuestions.push('custom');
 
-  if (loading) {
-    return <p className="text-center mt-10">Loading review form...</p>;
-  }
+  if (loading) return <p className="text-center mt-10">Loading review form...</p>;
 
   return (
-    <main className="min-h-screen bg-gray-100 flex items-center justify-center px-4 relative overflow-hidden">
-      <img
-        src="/logo.png"
-        alt="Logo"
-        className="absolute opacity-50 w-[800px] max-w-[90%] top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 pointer-events-none select-none"
-      />
-
+    <main
+      className="min-h-screen flex items-center justify-center px-4"
+      style={{
+        backgroundImage: 'url(/logo.png)',
+        backgroundRepeat: 'no-repeat',
+        backgroundPosition: 'center',
+        backgroundSize: '1200px',
+        backgroundColor: 'rgba(255, 255, 255, 0.5)',
+      }}
+    >
       <div className="bg-white bg-opacity-90 shadow-xl rounded-xl p-8 w-full max-w-2xl relative z-10">
         {step === 1 && (
           <>
