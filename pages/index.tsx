@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { supabase } from '../lib/supabase';
 
-const QUESTIONS = {
+const QUESTIONS: Record<string, string> = {
   q1: 'Have there been any recent changes to your personal or financial situation?',
   q2: 'Do you expect any significant events or expenses in the next 12–24 months?',
   q3: 'Has your attitude to investment risk changed?',
   q4: 'Is your current income level meeting your needs?',
-  q5: 'Is there anything specific you’d like to discuss during your upcoming review?'
+  q5: 'Is there anything specific you’d like to discuss during your upcoming review?',
 };
 
 export default function Home() {
