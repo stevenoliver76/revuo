@@ -17,27 +17,32 @@ export default function Home() {
   const [answers, setAnswers] = useState<{ [key: string]: string }>({});
 
   useEffect(() => {
-    const fetchConfig = async () => {
-      const clientId = new URLSearchParams(window.location.search).get('client_id');
-      if (clientId) {
-        const { data, error } = await supabase
-          .from('review_configs')
-          .select('*')
-          .eq('client_id', clientId)
-          .limit(1)
-          .maybeSingle();
+  const fetchConfig = async () => {
+    const clientId = new URLSearchParams(window.location.search).get('client_id');
+    console.log('Client ID:', clientId);
 
-        if (data) {
-          setSelectedQuestions(data.selected_questions || []);
-          if (data.custom_question) {
-            setCustomQuestion(data.custom_question);
-          }
-        } else if (error) {
-          console.error('Config fetch error:', error.message);
-          setSelectedQuestions([]);
+    if (clientId) {
+      const { data, error } = await supabase
+        .from('review_configs')
+        .select('*')
+        .eq('client_id', clientId)
+        .limit(1)
+        .maybeSingle();
+
+      console.log('Fetched config:', data);
+      if (data) {
+        setSelectedQuestions(data.selected_questions || []);
+        if (data.custom_question) {
+          setCustomQuestion(data.custom_question);
         }
+      } else if (error) {
+        console.error('Config fetch error:', error.message);
       }
-    };
+    }
+  };
+
+  fetchConfig();
+}, []);
 
     fetchConfig();
   }, []);
