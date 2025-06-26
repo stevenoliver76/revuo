@@ -2,60 +2,63 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 
 const QUESTIONS: { [key: string]: string } = {
-  q1: 'Have there been any major changes in your financial situation over the past year?',
-  q2: 'Do you feel confident about your current investment strategy?',
-  q3: 'Are there any specific financial goals you’d like to focus on in the next 12 months?',
-  q4: 'Would you like to review or update your retirement plans?',
-  q5: 'Are there any big expenses or life events coming up we should plan for?',
+  q1: 'Have there been any recent changes to your personal or financial situation?',
+  q2: 'Do you expect any significant events or expenses in the next 12–24 months?',
+  q3: 'Has your attitude to investment risk changed?',
+  q4: 'Is your current income level meeting your needs?',
+  q5: 'Is there anything specific you’d like to discuss during your upcoming review?',
 };
 
 export default function Home() {
   const [step, setStep] = useState(0);
-  const [formData, setFormData] = useState<{ [key: string]: string }>({});
+  const [formData, setFormData] = useState<any>({});
   const [selectedQuestions, setSelectedQuestions] = useState<string[]>([]);
-  const [customQuestion, setCustomQuestion] = useState('');
-  const [answers, setAnswers] = useState<{ [key: string]: string }>({});
+  const [customQuestion, setCustomQuestion] = useState<string | null>(null);
 
   useEffect(() => {
-  const fetchConfig = async () => {
-    const clientId = new URLSearchParams(window.location.search).get('client_id');
-    console.log('Client ID:', clientId);
+    const fetchConfig = async () => {
+      const clientId = new URLSearchParams(window.location.search).get('client_id');
+      console.log('Client ID:', clientId);
 
-    if (clientId) {
-      const { data, error } = await supabase
-        .from('review_configs')
-        .select('*')
-        .eq('client_id', clientId)
-        .limit(1)
-        .maybeSingle();
+      if (clientId) {
+        const { data, error } = await supabase
+          .from('review_configs')
+          .select('*')
+          .eq('client_id', clientId)
+          .limit(1)
+          .maybeSingle();
 
-      console.log('Fetched config:', data);
+        console.log('Fetched config:', data);
 
-      if (data) {
-        setSelectedQuestions(data.selected_questions || []);
-        if (data.custom_question) {
-          setCustomQuestion(data.custom_question);
+        if (data) {
+          setSelectedQuestions(data.selected_questions || []);
+          if (data.custom_question) {
+            setCustomQuestion(data.custom_question);
+          }
+        } else if (error) {
+          console.error('Config fetch error:', error.message);
         }
-      } else if (error) {
-        console.error('Config fetch error:', error.message);
       }
-    }
-  };
-
-  fetchConfig();
-}, []);
-
-  fetchConfig();
-}, []);
+    };
 
     fetchConfig();
   }, []);
 
-  const currentKey = selectedQuestions[step - 1];
-
-  const handleAnswer = (value: string) => {
-    setAnswers(prev => ({ ...prev, [currentKey]: value }));
+  const handleAnswer = (answer: string) => {
+    const currentKey = selectedQuestions[step - 1];
+    setFormData({ ...formData, [currentKey]: answer });
+    setStep(step + 1);
   };
+
+  const handleMeetingType = (type: string) => {
+    setFormData({ ...formData, meetingType: type });
+  };
+
+  const handleBack = () => {
+    setStep(step - 1);
+  };
+
+  const currentKey = selectedQuestions[step - 1];
 
   return (
     <main
@@ -68,7 +71,7 @@ export default function Home() {
         backgroundColor: 'rgba(255, 255, 255, 0.5)',
       }}
     >
-      <div className="max-w-xl w-full bg-white/80 p-8 rounded-lg shadow-md text-center">
+      <div className="bg-white bg-opacity-90 p-8 rounded-lg shadow-lg max-w-xl w-full text-center">
         {step === 0 && (
           <>
             <h1 className="text-3xl font-bold mb-4">Your Upcoming Review</h1>
@@ -77,7 +80,7 @@ export default function Home() {
             </p>
             <button
               onClick={() => setStep(1)}
-              className="bg-orange-500 text-white px-6 py-2 rounded hover:bg-orange-600 transition"
+              className="bg-orange-600 text-white py-2 px-6 rounded hover:bg-orange-700"
             >
               Start
             </button>
@@ -86,101 +89,106 @@ export default function Home() {
 
         {step > 0 && step <= selectedQuestions.length && (
           <>
-            <h2 className="text-lg font-semibold mb-4">{QUESTIONS[currentKey]}</h2>
+            <h2 className="text-xl font-semibold mb-4">{QUESTIONS[currentKey]}</h2>
             <div className="flex justify-center gap-4 mb-4">
               <button
                 onClick={() => handleAnswer('Yes')}
-                className={`px-4 py-2 rounded border ${
-                  answers[currentKey] === 'Yes' ? 'bg-orange-500 text-white' : 'bg-white'
-                }`}
+                className="bg-orange-600 text-white py-2 px-4 rounded hover:bg-orange-700"
               >
                 Yes
               </button>
               <button
                 onClick={() => handleAnswer('No')}
-                className={`px-4 py-2 rounded border ${
-                  answers[currentKey] === 'No' ? 'bg-orange-500 text-white' : 'bg-white'
-                }`}
+                className="bg-gray-300 text-gray-800 py-2 px-4 rounded hover:bg-gray-400"
               >
                 No
               </button>
             </div>
-
-            {answers[currentKey] === 'Yes' && (
-              <textarea
-                className="w-full p-2 border rounded mb-4"
-                placeholder="Please specify"
-                onChange={e => setFormData(prev => ({ ...prev, [currentKey]: e.target.value }))}
-              />
-            )}
-
-            <div className="flex justify-between">
-              <button
-                onClick={() => setStep(prev => prev - 1)}
-                className="text-gray-600 underline"
-              >
-                Back
-              </button>
-              <button
-                onClick={() => setStep(prev => prev + 1)}
-                className="bg-orange-500 text-white px-6 py-2 rounded hover:bg-orange-600 transition"
-              >
-                Next
-              </button>
-            </div>
+            <button
+              onClick={handleBack}
+              className="text-sm text-blue-600 underline"
+            >
+              Back
+            </button>
           </>
         )}
 
-        {step === selectedQuestions.length + 1 && (
+        {step === selectedQuestions.length + 1 && customQuestion && (
           <>
-            <h2 className="text-xl font-semibold mb-2">How would you prefer to meet?</h2>
+            <h2 className="text-xl font-semibold mb-4">{customQuestion}</h2>
             <div className="flex justify-center gap-4 mb-4">
               <button
-                onClick={() => setFormData(prev => ({ ...prev, meetingType: 'in_person' }))}
-                className={`px-4 py-2 rounded border ${
-                  formData.meetingType === 'in_person' ? 'bg-orange-500 text-white' : 'bg-white'
-                }`}
+                onClick={() => handleAnswer('Yes')}
+                className="bg-orange-600 text-white py-2 px-4 rounded hover:bg-orange-700"
               >
-                In Person
+                Yes
               </button>
               <button
-                onClick={() => setFormData(prev => ({ ...prev, meetingType: 'virtual' }))}
-                className={`px-4 py-2 rounded border ${
-                  formData.meetingType === 'virtual' ? 'bg-orange-500 text-white' : 'bg-white'
-                }`}
+                onClick={() => handleAnswer('No')}
+                className="bg-gray-300 text-gray-800 py-2 px-4 rounded hover:bg-gray-400"
+              >
+                No
+              </button>
+            </div>
+            <button
+              onClick={handleBack}
+              className="text-sm text-blue-600 underline"
+            >
+              Back
+            </button>
+          </>
+        )}
+
+        {step === selectedQuestions.length + (customQuestion ? 2 : 1) && (
+          <>
+            <h2 className="text-xl font-semibold mb-4">How would you like to meet?</h2>
+            <div className="flex justify-center gap-4 mb-6">
+              <button
+                onClick={() => handleMeetingType('virtual')}
+                className={`py-2 px-4 rounded ${formData.meetingType === 'virtual' ? 'bg-orange-600 text-white' : 'bg-gray-200 text-gray-800'}`}
               >
                 Video Call
               </button>
+              <button
+                onClick={() => handleMeetingType('in_person')}
+                className={`py-2 px-4 rounded ${formData.meetingType === 'in_person' ? 'bg-orange-600 text-white' : 'bg-gray-200 text-gray-800'}`}
+              >
+                In Person
+              </button>
             </div>
 
-            <iframe
-              src={`https://cal.com/adamfraser/${formData.meetingType}`}
-              className="w-full h-[700px] border-none"
-              title="Booking"
-            />
+            {formData.meetingType && (
+              <>
+                <iframe
+                  src={`https://cal.com/adamfraser/${formData.meetingType}`}
+                  className="w-full h-[700px] border-none"
+                  title="Booking"
+                />
 
-            {formData.meetingType === 'in_person' && (
-              <p className="text-sm text-center mt-4">
-                Don’t see a time that works?{' '}
-                <button
-                  onClick={() => setFormData(prev => ({ ...prev, meetingType: 'virtual' }))}
-                  className="underline text-blue-600 hover:text-blue-800"
-                >
-                  Try a video call instead
-                </button>
-              </p>
-            )}
+                {formData.meetingType === 'in_person' && (
+                  <p className="text-sm text-center mt-4">
+                    Don’t see a time that works?{' '}
+                    <button
+                      onClick={() => setFormData({ ...formData, meetingType: 'virtual' })}
+                      className="underline text-blue-600 hover:text-blue-800"
+                    >
+                      Try a video call instead
+                    </button>
+                  </p>
+                )}
 
-            {formData.meetingType === 'virtual' && (
-              <p className="text-sm text-center mt-4">
-                Prefer to meet in person?{' '}
-                <button
-                  onClick={() => setFormData(prev => ({ ...prev, meetingType: 'in_person' }))}
-                  className="underline text-blue-600 hover:text-blue-800"
-                >
-                  See in-person availability
-                </button>
-              </p>
+                {formData.meetingType === 'virtual' && (
+                  <p className="text-sm text-center mt-4">
+                    Prefer to meet in person?{' '}
+                    <button
+                      onClick={() => setFormData({ ...formData, meetingType: 'in_person' })}
+                      className="underline text-blue-600 hover:text-blue-800"
+                    >
+                      See in-person availability
+                    </button>
+                  </p>
+                )}
+              </>
             )}
           </>
         )}
