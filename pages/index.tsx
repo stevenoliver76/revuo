@@ -30,6 +30,7 @@ export default function Home() {
         .maybeSingle();
 
       console.log('Fetched config:', data);
+
       if (data) {
         setSelectedQuestions(data.selected_questions || []);
         if (data.custom_question) {
@@ -40,6 +41,9 @@ export default function Home() {
       }
     }
   };
+
+  fetchConfig();
+}, []);
 
   fetchConfig();
 }, []);
