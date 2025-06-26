@@ -31,12 +31,19 @@ export default function Home() {
           .single();
 
         if (data) {
-          if (Array.isArray(data.selected_questions)) {
-            setSelectedQuestions(data.selected_questions);
-          } else {
-            console.warn('Invalid selected_questions');
-            setSelectedQuestions([]);
-          }
+  console.log("Supabase Config:", data);
+
+  if (Array.isArray(data.selected_questions)) {
+    setSelectedQuestions(data.selected_questions);
+  } else {
+    console.warn("selected_questions is not an array", data.selected_questions);
+    setSelectedQuestions([]);
+  }
+
+  if (data.custom_question) {
+    setCustomQuestion(data.custom_question);
+  }
+}
 
           if (data.custom_question) {
             setCustomQuestion(data.custom_question);
