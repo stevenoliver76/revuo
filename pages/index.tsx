@@ -48,10 +48,10 @@ export default function Home() {
           if (data.custom_question) {
             setCustomQuestion(data.custom_question);
           }
-        } else {
-          console.error('Config fetch error:', error);
-          setSelectedQuestions([]);
-        }
+        } else if (error) {
+  console.error('Config fetch error:', error.message);
+  setSelectedQuestions([]);
+}
       }
     };
 
