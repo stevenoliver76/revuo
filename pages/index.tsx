@@ -79,19 +79,27 @@ export default function Home() {
     >
       <div className="bg-white bg-opacity-90 p-8 rounded-lg shadow-md w-full max-w-xl">
         {step === 0 && (
-          <>
-            <h1 className="text-3xl font-bold mb-4 text-center">Your Annual Review with Adam</h1>
-            <p className="text-gray-700 mb-6 text-center">Let’s help you get it booked — but first, a couple of quick questions to tailor your meeting.</p>
-            <div className="flex justify-center">
-              <button
-                onClick={() => setStep(1)}
-                className="bg-orange-500 text-white px-6 py-2 rounded hover:bg-orange-600"
-              >
-                Start
-              </button>
-            </div>
-          </>
-        )}
+  <>
+    <h1 className="text-3xl font-bold mb-4 text-center">Your Annual Review with Adam</h1>
+    <p className="text-gray-700 mb-6 text-center">
+      Let’s help you get it booked — but first, a couple of quick questions to tailor your meeting.
+    </p>
+
+    {loading ? (
+      <p className="text-center text-sm text-gray-500">Loading your questions...</p>
+    ) : (
+      <div className="flex justify-center">
+        <button
+          onClick={() => setStep(1)}
+          className="bg-orange-500 text-white px-6 py-2 rounded hover:bg-orange-600"
+          disabled={selectedQuestions.length === 0 && !customQuestion}
+        >
+          Start
+        </button>
+      </div>
+    )}
+  </>
+)}
 
         {step > 0 && step <= selectedQuestions.length && (
           <>
