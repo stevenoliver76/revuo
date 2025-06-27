@@ -1,64 +1,21 @@
-import { useEffect, useState } from 'react';
-import { supabase } from '../lib/supabase';
-
-const QUESTIONS: { [key: string]: string } = {
-  q1: 'Have there been any recent changes to your personal or financial situation?',
-  q2: 'Do you expect any significant events or expenses in the next 12–24 months?',
-  q3: 'Has your attitude to investment risk changed?',
-  q4: 'Is your current income level meeting your needs?',
-  q5: 'Is there anything specific you’d like to discuss during your upcoming review?',
-};
+import { useState } from 'react';
 
 export default function Home() {
-  const [step, setStep] = useState(0);
-  const [formData, setFormData] = useState<any>({});
-  const [selectedQuestions, setSelectedQuestions] = useState<string[]>([]);
-  const [customQuestion, setCustomQuestion] = useState<string | null>(null);
+  const [step, setStep] = useState(1);
+  const [formData, setFormData] = useState({
+    q1: '',
+    q2: '',
+    q5: '',
+    meetingType: '',
+    location: '',
+    customLocationNote: ''
+  });
 
-  useEffect(() => {
-    const fetchConfig = async () => {
-      const clientId = new URLSearchParams(window.location.search).get('client_id');
-      console.log('Client ID:', clientId);
-
-      if (clientId) {
-        const { data, error } = await supabase
-          .from('review_configs')
-          .select('*')
-          .eq('client_id', clientId)
-          .limit(1)
-          .maybeSingle();
-
-        console.log('Fetched config:', data);
-
-        if (data) {
-          setSelectedQuestions(data.selected_questions || []);
-          if (data.custom_question) {
-            setCustomQuestion(data.custom_question);
-          }
-        } else if (error) {
-          console.error('Config fetch error:', error.message);
-        }
-      }
-    };
-
-    fetchConfig();
-  }, []);
-
-  const handleAnswer = (answer: string) => {
-    const currentKey = selectedQuestions[step - 1];
-    setFormData({ ...formData, [currentKey]: answer });
-    setStep(step + 1);
+  const handleChange = (field: string, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
   };
 
-  const handleMeetingType = (type: string) => {
-    setFormData({ ...formData, meetingType: type });
-  };
-
-  const handleBack = () => {
-    setStep(step - 1);
-  };
-
-  const currentKey = selectedQuestions[step - 1];
+  const isYes = (value: string) => value && value !== 'No';
 
   return (
     <main
@@ -139,10 +96,27 @@ export default function Home() {
           </>
         )}
 
-        {step === selectedQuestions.length + (customQuestion ? 2 : 1) && (
+        {step === 4 && (
           <>
-            <h2 className="text-xl font-semibold mb-4">How would you like to meet?</h2>
-            <div className="flex justify-center gap-4 mb-6">
+            <label className="block font-medium">
+              Is there anything specific you’d like to discuss during your upcoming review?
+            </label>
+            <textarea
+              placeholder="Let me know here"
+              onChange={e => handleChange('q5', e.target.value)}
+              className="w-full p-2 border rounded mt-2"
+            />
+            <div className="flex justify-between mt-4">
+              <button onClick={() => setStep(3)}>Back</button>
+              <button onClick={() => setStep(5)} className="bg-orange-600 text-white px-4 py-2 rounded">Next</button>
+            </div>
+          </>
+        )}
+
+        {step === 5 && (
+          <>
+            <label className="block font-medium">How would you like to meet?</label>
+            <div className="flex gap-4 mt-2 justify-center">
               <button
                 onClick={() => handleMeetingType('virtual')}
                 className={`py-2 px-4 rounded ${formData.meetingType === 'virtual' ? 'bg-orange-600 text-white' : 'bg-gray-200 text-gray-800'}`}
