@@ -20,7 +20,7 @@ export default function Home() {
   useEffect(() => {
     const fetchConfig = async () => {
       const clientId = new URLSearchParams(window.location.search).get('client_id');
-      console.log('Client ID:', clientId);
+      console.log('Client ID:', clientId?.trim());
 
       if (clientId) {
         const { data, error } = await supabase
