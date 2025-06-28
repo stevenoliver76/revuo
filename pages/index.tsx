@@ -1,4 +1,3 @@
-// pages/index.tsx
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 
@@ -15,16 +14,22 @@ export default function Home() {
   const [formData, setFormData] = useState<any>({});
   const [selectedQuestions, setSelectedQuestions] = useState<string[]>([]);
   const [customQuestion, setCustomQuestion] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-useEffect(() => {
-  const fetchConfig = async () => {
-    const raw = window.location.search;
-    const clientId = new URLSearchParams(raw).get('client_id')?.trim();
-    console.log('Raw query string:', raw);
-    console.log('Client ID:', clientId);
+  useEffect(() => {
+    const fetchConfig = async () => {
+      const rawQuery = window.location.search;
+      const clientId = new URLSearchParams(rawQuery).get('client_id')?.trim();
+      console.log('Raw query string:', rawQuery);
+      console.log('Client ID:', clientId);
 
-    if (clientId) {
+      if (!clientId) {
+        setErrorMessage('Missing client ID');
+        setLoading(false);
+        return;
+      }
+
       const { data, error } = await supabase
         .from('review_configs')
         .select('*')
@@ -34,19 +39,20 @@ useEffect(() => {
 
       console.log('Supabase response:', { data, error });
 
-      if (data) {
+      if (error) {
+        setErrorMessage('Error fetching data');
+      } else if (!data) {
+        setErrorMessage('No config found for this client');
+      } else {
         setSelectedQuestions(data.selected_questions || []);
-        if (data.custom_question) {
-          setCustomQuestion(data.custom_question);
-        }
-      } else if (error) {
-        console.error('Config fetch error:', error.message);
+        if (data.custom_question) setCustomQuestion(data.custom_question);
       }
-    }
-  };
 
-  fetchConfig();
-}, []);
+      setLoading(false);
+    };
+
+    fetchConfig();
+  }, []);
 
   const handleAnswer = (answer: string) => {
     const currentKey = selectedQuestions[step - 1];
@@ -64,10 +70,21 @@ useEffect(() => {
 
   const currentKey = selectedQuestions[step - 1];
 
-  if (isLoading) {
+  if (loading) {
     return (
-      <main className="min-h-screen flex items-center justify-center px-4">
-        <p className="text-lg">Loading...</p>
+      <main className="min-h-screen flex items-center justify-center">
+        <p>Loading...</p>
+      </main>
+    );
+  }
+
+  if (errorMessage) {
+    return (
+      <main className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-xl text-red-600 font-bold mb-2">{errorMessage}</h2>
+          <p>Please check the client URL or try again later.</p>
+        </div>
       </main>
     );
   }
@@ -116,10 +133,7 @@ useEffect(() => {
                 No
               </button>
             </div>
-            <button
-              onClick={handleBack}
-              className="text-sm text-blue-600 underline"
-            >
+            <button onClick={handleBack} className="text-sm text-blue-600 underline">
               Back
             </button>
           </>
@@ -142,10 +156,7 @@ useEffect(() => {
                 No
               </button>
             </div>
-            <button
-              onClick={handleBack}
-              className="text-sm text-blue-600 underline"
-            >
+            <button onClick={handleBack} className="text-sm text-blue-600 underline">
               Back
             </button>
           </>
@@ -177,29 +188,29 @@ useEffect(() => {
                   title="Booking"
                 />
 
-                {formData.meetingType === 'in_person' && (
-                  <p className="text-sm text-center mt-4">
-                    Don’t see a time that works?{' '}
-                    <button
-                      onClick={() => setFormData({ ...formData, meetingType: 'virtual' })}
-                      className="underline text-blue-600 hover:text-blue-800"
-                    >
-                      Try a video call instead
-                    </button>
-                  </p>
-                )}
-
-                {formData.meetingType === 'virtual' && (
-                  <p className="text-sm text-center mt-4">
-                    Prefer to meet in person?{' '}
-                    <button
-                      onClick={() => setFormData({ ...formData, meetingType: 'in_person' })}
-                      className="underline text-blue-600 hover:text-blue-800"
-                    >
-                      See in-person availability
-                    </button>
-                  </p>
-                )}
+                <p className="text-sm text-center mt-4">
+                  {formData.meetingType === 'in_person' ? (
+                    <>
+                      Don’t see a time that works?{' '}
+                      <button
+                        onClick={() => handleMeetingType('virtual')}
+                        className="underline text-blue-600 hover:text-blue-800"
+                      >
+                        Try a video call instead
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      Prefer to meet in person?{' '}
+                      <button
+                        onClick={() => handleMeetingType('in_person')}
+                        className="underline text-blue-600 hover:text-blue-800"
+                      >
+                        See in-person availability
+                      </button>
+                    </>
+                  )}
+                </p>
               </>
             )}
           </>
