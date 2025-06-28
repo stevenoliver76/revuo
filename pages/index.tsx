@@ -17,35 +17,36 @@ export default function Home() {
   const [customQuestion, setCustomQuestion] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchConfig = async () => {
-      const clientId = new URLSearchParams(window.location.search).get('client_id');
-      console.log('Client ID:', clientId?.trim());
+useEffect(() => {
+  const fetchConfig = async () => {
+    const raw = window.location.search;
+    const clientId = new URLSearchParams(raw).get('client_id')?.trim();
+    console.log('Raw query string:', raw);
+    console.log('Client ID:', clientId);
 
-      if (clientId) {
-        const { data, error } = await supabase
-          .from('review_configs')
-          .select('*')
-          .eq('client_id', clientId)
-          .limit(1)
-          .maybeSingle();
+    if (clientId) {
+      const { data, error } = await supabase
+        .from('review_configs')
+        .select('*')
+        .eq('client_id', clientId)
+        .limit(1)
+        .maybeSingle();
 
-        console.log('Fetched config:', data);
+      console.log('Supabase response:', { data, error });
 
-        if (data) {
-          setSelectedQuestions(data.selected_questions || []);
-          if (data.custom_question) {
-            setCustomQuestion(data.custom_question);
-          }
-        } else if (error) {
-          console.error('Config fetch error:', error.message);
+      if (data) {
+        setSelectedQuestions(data.selected_questions || []);
+        if (data.custom_question) {
+          setCustomQuestion(data.custom_question);
         }
+      } else if (error) {
+        console.error('Config fetch error:', error.message);
       }
-      setIsLoading(false);
-    };
+    }
+  };
 
-    fetchConfig();
-  }, []);
+  fetchConfig();
+}, []);
 
   const handleAnswer = (answer: string) => {
     const currentKey = selectedQuestions[step - 1];
