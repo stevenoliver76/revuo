@@ -34,7 +34,6 @@ export default function Home() {
         .from('review_configs')
         .select('*')
         .eq('client_id', clientId)
-        .limit(1)
         .maybeSingle();
 
       console.log('Supabase response:', { data, error });
