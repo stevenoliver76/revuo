@@ -17,19 +17,15 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  useEffect(() => {
-    const fetchConfig = async () => {
-      const rawQuery = window.location.search;
-      const clientId = new URLSearchParams(rawQuery).get('client_id')?.trim();
-      console.log('Raw query string:', rawQuery);
-      console.log('Client ID:', clientId);
+ useEffect(() => {
+  const fetchConfig = async () => {
+    const rawQuery = window.location.search;
+    const clientId = new URLSearchParams(rawQuery).get('client_id')?.trim().toLowerCase();
+    
+    console.log('Raw query string:', rawQuery);
+    console.log('Client ID:', JSON.stringify(clientId));
 
-      if (!clientId) {
-        setErrorMessage('Missing client ID');
-        setLoading(false);
-        return;
-      }
-
+    if (clientId) {
       const { data, error } = await supabase
         .from('review_configs')
         .select('*')
@@ -38,20 +34,19 @@ export default function Home() {
 
       console.log('Supabase response:', { data, error });
 
-      if (error) {
-        setErrorMessage('Error fetching data');
-      } else if (!data) {
-        setErrorMessage('No config found for this client');
-      } else {
+      if (data) {
         setSelectedQuestions(data.selected_questions || []);
-        if (data.custom_question) setCustomQuestion(data.custom_question);
+        if (data.custom_question) {
+          setCustomQuestion(data.custom_question);
+        }
+      } else {
+        console.error('No config found for this client');
       }
+    }
+  };
 
-      setLoading(false);
-    };
-
-    fetchConfig();
-  }, []);
+  fetchConfig();
+}, []);
 
   const handleAnswer = (answer: string) => {
     const currentKey = selectedQuestions[step - 1];
