@@ -18,8 +18,8 @@ const notifyAdviser = async ({
     .map(([key, value]) => `<p><strong>${key}:</strong> ${value}</p>`)
     .join('');
 
-  await resend.emails.send({
-    from: 'Revuo <onboarding@resend.dev>', // will switch to your domain later
+  const result = await resend.emails.send({
+    from: 'Revuo <onboarding@resend.dev>',
     to,
     subject: `✅ ${clientName} booked a ${meetingType} meeting`,
     html: `
@@ -30,6 +30,8 @@ const notifyAdviser = async ({
       ${formattedResponses}
     `,
   });
+
+  return result;
 };
 
 export default notifyAdviser;

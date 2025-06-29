@@ -14,15 +14,16 @@ export default async function handler(
   try {
     const { adviserEmail, clientName, meetingType, answers } = req.body;
 
-    if (!adviserEmail || !clientName || !meetingType || !answers) {
-      return res.status(400).json({ message: 'Missing required fields' });
-    }
-
-    const result = await notifyAdviser(adviserEmail, clientName, meetingType, answers);
+    const result = await notifyAdviser({
+      to: adviserEmail,
+      clientName,
+      meetingType,
+      responses: answers,
+    });
 
     return res.status(200).json({ success: true, data: result });
   } catch (error: any) {
-    console.error('❌ Email send error:', error);
+    console.error('Email send error:', error);
     return res.status(500).json({ success: false, error: error.message });
   }
 }
