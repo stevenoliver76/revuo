@@ -18,7 +18,7 @@ export default function Home() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
  useEffect(() => {
-  async function fetchConfig() {
+  const fetchConfig = async () => {
     const rawQuery = window.location.search;
     const clientId = new URLSearchParams(rawQuery).get('client_id')?.trim();
     console.log('Raw query string:', rawQuery);
@@ -49,15 +49,9 @@ export default function Home() {
     } else {
       console.warn('⚠️ No config found for this client.');
     }
-  }
+  };
 
-  fetchConfig();
-}, []);
-
-  fetchConfig();
-}, []);
-
-  fetchConfig();
+  fetchConfig(); //
 }, []);
 
   const handleAnswer = (answer: string) => {
