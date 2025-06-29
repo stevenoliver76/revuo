@@ -18,6 +18,28 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+      const submitResponses = async () => {
+    const clientId = new URLSearchParams(window.location.search).get('client_id');
+
+    const { data, error } = await supabase.from('review_responses').insert([
+      {
+        client_id: clientId,
+        adviser_name: 'Adam Fraser', // You can make this dynamic later
+        responses: selectedQuestions.reduce((acc, key) => {
+          acc[key] = formData[key];
+          return acc;
+        }, {} as Record<string, string>),
+        custom_response: formData.customResponse || '',
+        meeting_type: formData.meetingType,
+      },
+    ]);
+
+    if (error) {
+      console.error('❌ Error submitting responses:', error.message);
+    } else {
+      console.log('✅ Review responses submitted:', data);
+    }
+  };
     const fetchConfig = async () => {
       const rawQuery = window.location.search;
       const clientId = new URLSearchParams(rawQuery).get('client_id')?.trim();
@@ -199,6 +221,7 @@ export default function Home() {
                   src={`https://cal.com/adamfraser/${formData.meetingType}`}
                   className="w-full h-[700px] border-none"
                   title="Booking"
+                  onLoad={submitResponses}
                 />
 
                 <p className="text-sm text-center mt-4">
