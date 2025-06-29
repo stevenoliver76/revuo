@@ -18,12 +18,18 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
 
 const submitResponses = async () => {
+  if (!formData.meetingType) {
+    console.warn('Meeting type is missing — submission delayed.');
+    return;
+  }
+
   const clientId = new URLSearchParams(window.location.search).get('client_id')?.trim();
   if (!clientId) return;
 
   const payload = {
     client_id: clientId,
     responses: formData,
+    submitted_at: new Date().toISOString(),
   };
 
   const { error } = await supabase.from('review_responses').insert([payload]);
@@ -31,7 +37,7 @@ const submitResponses = async () => {
   if (error) {
     console.error('❌ Error submitting responses:', error.message);
   } else {
-    console.log('✅ Responses submitted');
+    console.log('✅ Responses submitted successfully');
   }
 };
 
@@ -217,7 +223,12 @@ useEffect(() => {
                   src={`https://cal.com/adamfraser/${formData.meetingType}`}
                   className="w-full h-[700px] border-none"
                   title="Booking"
-                  onLoad={submitResponses}
+                  onLoad={() => {
+                    //Delay to ensure meetingType is set
+                    setTimeout (() => {
+                      submitResponses();
+                    }, 1000); // waits 1 second before submitting
+                    }}
                 />
 
                 <p className="text-sm text-center mt-4">
