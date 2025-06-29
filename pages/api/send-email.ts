@@ -1,7 +1,7 @@
 // pages/api/send-email.ts
 
 import { NextApiRequest, NextApiResponse } from 'next';
-import { notifyAdviser } from '../../lib/notify'; // assuming you've moved notify.ts to lib/
+import notifyAdviser from '../../lib/notify';
 
 export default async function handler(
   req: NextApiRequest,
