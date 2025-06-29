@@ -25,7 +25,7 @@ export default function Home() {
       console.log('Client ID:', clientId);
 
       if (clientId) {
-        const { data, error } = await supabase
+        const { data } = await supabase
           .from('review_configs')
           .select('*')
           .eq('client_id', clientId)
@@ -53,33 +53,35 @@ export default function Home() {
   const handleAnswer = (answer: string) => {
     const currentKey = selectedQuestions[step - 1] || 'custom';
     setFormData({ ...formData, [currentKey]: answer });
-    setStep(step + 1);
+    if (answer === 'No') {
+      setStep(step + 1); // skip follow-up if "No"
+    }
   };
 
   const handleBack = () => {
     setStep(step - 1);
   };
 
+  const handleNext = () => {
+    setStep(step + 1);
+  };
+
   const handleMeetingType = (type: string) => {
     setFormData({ ...formData, meetingType: type });
+  };
+
+  const handleTextChange = (key: string, value: string) => {
+    setFormData((prev: any) => ({ ...prev, [`${key}_detail`]: value }));
   };
 
   const currentKey = selectedQuestions[step - 1];
 
   if (loading) {
-    return (
-      <main className="min-h-screen flex items-center justify-center">
-        <p>Loading...</p>
-      </main>
-    );
+    return <main className="min-h-screen flex items-center justify-center"><p>Loading...</p></main>;
   }
 
   if (error) {
-    return (
-      <main className="min-h-screen flex items-center justify-center">
-        <p className="text-red-600">{error}</p>
-      </main>
-    );
+    return <main className="min-h-screen flex items-center justify-center text-red-600">{error}</main>;
   }
 
   return (
@@ -89,7 +91,7 @@ export default function Home() {
         backgroundImage: 'url(/logo.png)',
         backgroundRepeat: 'no-repeat',
         backgroundPosition: 'center',
-        backgroundSize: '2400px',
+        backgroundSize: '1200px',
         backgroundColor: 'rgba(255, 255, 255, 0.5)',
       }}
     >
@@ -126,7 +128,22 @@ export default function Home() {
                 No
               </button>
             </div>
-            <button onClick={handleBack} className="text-sm text-blue-600 underline">Back</button>
+
+            {formData[currentKey] === 'Yes' && (
+              <textarea
+                placeholder="Tell us more (optional)"
+                className="w-full p-2 border rounded mb-4"
+                onChange={(e) => handleTextChange(currentKey, e.target.value)}
+                value={formData[`${currentKey}_detail`] || ''}
+              />
+            )}
+
+            <div className="flex justify-between mt-4">
+              <button onClick={handleBack} className="text-sm text-blue-600 underline">Back</button>
+              {formData[currentKey] && (
+                <button onClick={handleNext} className="text-sm text-blue-600 underline">Next</button>
+              )}
+            </div>
           </>
         )}
 
@@ -147,7 +164,22 @@ export default function Home() {
                 No
               </button>
             </div>
-            <button onClick={handleBack} className="text-sm text-blue-600 underline">Back</button>
+
+            {formData['custom'] === 'Yes' && (
+              <textarea
+                placeholder="Tell us more (optional)"
+                className="w-full p-2 border rounded mb-4"
+                onChange={(e) => handleTextChange('custom', e.target.value)}
+                value={formData['custom_detail'] || ''}
+              />
+            )}
+
+            <div className="flex justify-between mt-4">
+              <button onClick={handleBack} className="text-sm text-blue-600 underline">Back</button>
+              {formData['custom'] && (
+                <button onClick={handleNext} className="text-sm text-blue-600 underline">Next</button>
+              )}
+            </div>
           </>
         )}
 
@@ -196,9 +228,8 @@ export default function Home() {
                 </p>
               </>
             )}
-            <button onClick={handleBack} className="text-sm text-blue-600 underline mt-4 block">
-              Back
-            </button>
+
+            <button onClick={handleBack} className="text-sm text-blue-600 underline mt-4 block">Back</button>
           </>
         )}
       </div>
