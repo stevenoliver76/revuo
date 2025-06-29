@@ -16,6 +16,7 @@ export default function Home() {
   const [customQuestion, setCustomQuestion] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
 useEffect(() => {
   const fetchConfig = async () => {
@@ -35,17 +36,16 @@ useEffect(() => {
       console.log('✅ Supabase response:', data);
 
       if (data) {
-        setSelectedQuestions(data.selected_questions || []);
-        if (data.custom_question) {
-          setCustomQuestion(data.custom_question);
-        }
-
-        // ✅ Automatically move past loading screen
-        setStep(1);
-      } else {
-        console.warn('⚠️ No config found for this client.');
-        setError('No config found for this client');
-      }
+  setSelectedQuestions(data.selected_questions || []);
+  if (data.custom_question) {
+    setCustomQuestion(data.custom_question);
+  }
+  setLoading(false);
+} else {
+  console.warn('⚠️ No config found for this client.');
+  setError('No config found for this client'); // ✅ This is valid now
+  setLoading(false);
+}
     }
   };
 
