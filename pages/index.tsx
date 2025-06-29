@@ -18,26 +18,21 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
 
 const submitResponses = async () => {
-  if (!formData.meetingType) {
-    console.warn('Meeting type is missing — submission delayed.');
-    return;
-  }
-
   const clientId = new URLSearchParams(window.location.search).get('client_id')?.trim();
-  if (!clientId) return;
+  if (!clientId || !formData) return;
 
-  const payload = {
-    client_id: clientId,
-    responses: formData,
-    submitted_at: new Date().toISOString(),
-  };
-
-  const { error } = await supabase.from('review_responses').insert([payload]);
+  const { data, error } = await supabase.from('review_responses').insert([
+    {
+      client_id: clientId,
+      responses: formData,
+      meeting_type: formData.meetingType || null,
+    },
+  ]);
 
   if (error) {
     console.error('❌ Error submitting responses:', error.message);
   } else {
-    console.log('✅ Responses submitted successfully');
+    console.log('✅ Responses submitted:', data);
   }
 };
 
@@ -73,6 +68,12 @@ useEffect(() => {
 
   fetchConfig();
 }, []);
+
+useEffect(() => {
+  if (formData.meetingType) {
+    submitResponses();
+  }
+}, [formData.meetingType]);
 
   const currentKey = selectedQuestions[step - 1];
 
