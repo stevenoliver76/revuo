@@ -17,7 +17,7 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
- useEffect(() => {
+useEffect(() => {
   const fetchConfig = async () => {
     const rawQuery = window.location.search;
     const clientId = new URLSearchParams(rawQuery).get('client_id')?.trim();
@@ -29,16 +29,22 @@ export default function Home() {
         .from('review_configs')
         .select('*')
         .eq('client_id', clientId)
+        .limit(1)
         .maybeSingle();
 
       console.log('✅ Supabase response:', data);
 
       if (data) {
         setSelectedQuestions(data.selected_questions || []);
-        setCustomQuestion(data.custom_question || null);
-        setStep(0); // <—— crucial: reset to start step after loading config
+        if (data.custom_question) {
+          setCustomQuestion(data.custom_question);
+        }
+
+        // ✅ Automatically move past loading screen
+        setStep(1);
       } else {
         console.warn('⚠️ No config found for this client.');
+        setError('No config found for this client');
       }
     }
   };
