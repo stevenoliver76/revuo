@@ -307,27 +307,6 @@ useEffect(() => {
           </>
         )}
       </div>
-      <button
-  onClick={async () => {
-    const res = await fetch('/api/send-email', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        to: 'adz_f777@hotmail.com',
-        subject: 'Test Email from My Review Portal',
-        html: '<p>This is a test email sent from Resend.</p>',
-      }),
-    });
-
-    const result = await res.json();
-    console.log('Email result:', result);
-  }}
-  className="mt-8 bg-blue-600 text-white px-4 py-2 rounded"
->
-  Send Test Email
-</button>
     </main>
   );
 }
