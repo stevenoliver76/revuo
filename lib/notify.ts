@@ -1,34 +1,35 @@
 // lib/notify.ts
-
 import { Resend } from 'resend';
 
-const resend = new Resend(process.env.RESEND_API_KEY!);
+const resend = new Resend(process.env.RESEND_API_KEY);
 
-export async function notifyAdviser(
-  to: string,
-  clientName: string,
-  meetingType: string,
-  answers: Record<string, string>
-) {
-  const subject = `New booking from ${clientName}`;
-  const html = `
-    <h2>New Client Meeting Booked</h2>
-    <p><strong>Client:</strong> ${clientName}</p>
-    <p><strong>Meeting Type:</strong> ${meetingType}</p>
-    <h3>Answers:</h3>
-    <ul>
-      ${Object.entries(answers).map(
-        ([question, answer]) => `<li><strong>${question}</strong>: ${answer}</li>`
-      ).join('')}
-    </ul>
-  `;
+const notifyAdviser = async ({
+  to,
+  clientName,
+  meetingType,
+  responses,
+}: {
+  to: string;
+  clientName: string;
+  meetingType: string;
+  responses: { [key: string]: string };
+}) => {
+  const formattedResponses = Object.entries(responses)
+    .map(([key, value]) => `<p><strong>${key}:</strong> ${value}</p>`)
+    .join('');
 
-  const result = await resend.emails.send({
-    from: 'Review Portal <onboarding@resend.dev>',
+  await resend.emails.send({
+    from: 'Revuo <onboarding@resend.dev>', // will switch to your domain later
     to,
-    subject,
-    html
+    subject: `✅ ${clientName} booked a ${meetingType} meeting`,
+    html: `
+      <h2>New Client Booking</h2>
+      <p><strong>Name:</strong> ${clientName}</p>
+      <p><strong>Meeting Type:</strong> ${meetingType}</p>
+      <h3>Responses:</h3>
+      ${formattedResponses}
+    `,
   });
+};
 
-  return result;
-}
+export default notifyAdviser;

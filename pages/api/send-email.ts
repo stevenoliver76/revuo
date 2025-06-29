@@ -1,7 +1,7 @@
-import { NextApiRequest, NextApiResponse } from 'next';
-import { Resend } from 'resend';
+// pages/api/send-email.ts
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+import { NextApiRequest, NextApiResponse } from 'next';
+import { notifyAdviser } from '../../lib/notify'; // assuming you've moved notify.ts to lib/
 
 export default async function handler(
   req: NextApiRequest,
@@ -12,18 +12,17 @@ export default async function handler(
   }
 
   try {
-    const { to, subject, html } = req.body;
+    const { adviserEmail, clientName, meetingType, answers } = req.body;
 
-    const data = await resend.emails.send({
-      from: 'Your Name <onboarding@resend.dev>',
-      to,
-      subject,
-      html,
-    });
+    if (!adviserEmail || !clientName || !meetingType || !answers) {
+      return res.status(400).json({ message: 'Missing required fields' });
+    }
 
-    return res.status(200).json({ success: true, data });
+    const result = await notifyAdviser(adviserEmail, clientName, meetingType, answers);
+
+    return res.status(200).json({ success: true, data: result });
   } catch (error: any) {
-    console.error(error);
+    console.error('❌ Email send error:', error);
     return res.status(500).json({ success: false, error: error.message });
   }
 }
