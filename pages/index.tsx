@@ -25,7 +25,7 @@ export default function Home() {
       console.log('Client ID:', clientId);
 
       if (clientId) {
-        const { data } = await supabase
+        const { data, error } = await supabase
           .from('review_configs')
           .select('*')
           .eq('client_id', clientId)
@@ -36,14 +36,13 @@ export default function Home() {
 
         if (data) {
           setSelectedQuestions(data.selected_questions || []);
-          if (data.custom_question) {
-            setCustomQuestion(data.custom_question);
-          }
+          if (data.custom_question) setCustomQuestion(data.custom_question);
         } else {
           console.warn('⚠️ No config found for this client.');
           setError('No config found for this client');
         }
       }
+
       setLoading(false);
     };
 
@@ -52,36 +51,40 @@ export default function Home() {
 
   const handleAnswer = (answer: string) => {
     const currentKey = selectedQuestions[step - 1] || 'custom';
-    setFormData({ ...formData, [currentKey]: answer });
-    if (answer === 'No') {
-      setStep(step + 1); // skip follow-up if "No"
-    }
-  };
-
-  const handleBack = () => {
-    setStep(step - 1);
+    setFormData((prev: any) => ({
+      ...prev,
+      [currentKey]: answer,
+    }));
   };
 
   const handleNext = () => {
     setStep(step + 1);
   };
 
-  const handleMeetingType = (type: string) => {
-    setFormData({ ...formData, meetingType: type });
+  const handleBack = () => {
+    setStep(step - 1);
   };
 
-  const handleTextChange = (key: string, value: string) => {
-    setFormData((prev: any) => ({ ...prev, [`${key}_detail`]: value }));
+  const handleMeetingType = (type: string) => {
+    setFormData({ ...formData, meetingType: type });
   };
 
   const currentKey = selectedQuestions[step - 1];
 
   if (loading) {
-    return <main className="min-h-screen flex items-center justify-center"><p>Loading...</p></main>;
+    return (
+      <main className="min-h-screen flex items-center justify-center text-center">
+        <p>Loading...</p>
+      </main>
+    );
   }
 
   if (error) {
-    return <main className="min-h-screen flex items-center justify-center text-red-600">{error}</main>;
+    return (
+      <main className="min-h-screen flex items-center justify-center text-center">
+        <p>{error}</p>
+      </main>
+    );
   }
 
   return (
@@ -91,7 +94,7 @@ export default function Home() {
         backgroundImage: 'url(/logo.png)',
         backgroundRepeat: 'no-repeat',
         backgroundPosition: 'center',
-        backgroundSize: '1200px',
+        backgroundSize: '2400px',
         backgroundColor: 'rgba(255, 255, 255, 0.5)',
       }}
     >
@@ -131,18 +134,24 @@ export default function Home() {
 
             {formData[currentKey] === 'Yes' && (
               <textarea
-                placeholder="Tell us more (optional)"
+                placeholder="Feel free to add more detail here..."
                 className="w-full p-2 border rounded mb-4"
-                onChange={(e) => handleTextChange(currentKey, e.target.value)}
-                value={formData[`${currentKey}_detail`] || ''}
+                onChange={(e) =>
+                  setFormData((prev: any) => ({
+                    ...prev,
+                    [`${currentKey}_detail`]: e.target.value,
+                  }))
+                }
               />
             )}
 
-            <div className="flex justify-between mt-4">
-              <button onClick={handleBack} className="text-sm text-blue-600 underline">Back</button>
-              {formData[currentKey] && (
-                <button onClick={handleNext} className="text-sm text-blue-600 underline">Next</button>
-              )}
+            <div className="flex justify-between">
+              <button onClick={handleBack} className="bg-gray-300 text-gray-800 py-2 px-4 rounded hover:bg-gray-400">
+                Back
+              </button>
+              <button onClick={handleNext} className="bg-orange-600 text-white py-2 px-4 rounded hover:bg-orange-700">
+                Next
+              </button>
             </div>
           </>
         )}
@@ -153,32 +162,38 @@ export default function Home() {
             <div className="flex justify-center gap-4 mb-4">
               <button
                 onClick={() => handleAnswer('Yes')}
-                className={`py-2 px-4 rounded ${formData['custom'] === 'Yes' ? 'bg-orange-600 text-white' : 'bg-gray-200 text-gray-800'}`}
+                className={`py-2 px-4 rounded ${formData.custom === 'Yes' ? 'bg-orange-600 text-white' : 'bg-gray-200 text-gray-800'}`}
               >
                 Yes
               </button>
               <button
                 onClick={() => handleAnswer('No')}
-                className={`py-2 px-4 rounded ${formData['custom'] === 'No' ? 'bg-orange-600 text-white' : 'bg-gray-200 text-gray-800'}`}
+                className={`py-2 px-4 rounded ${formData.custom === 'No' ? 'bg-orange-600 text-white' : 'bg-gray-200 text-gray-800'}`}
               >
                 No
               </button>
             </div>
 
-            {formData['custom'] === 'Yes' && (
+            {formData.custom === 'Yes' && (
               <textarea
-                placeholder="Tell us more (optional)"
+                placeholder="Feel free to add more detail here..."
                 className="w-full p-2 border rounded mb-4"
-                onChange={(e) => handleTextChange('custom', e.target.value)}
-                value={formData['custom_detail'] || ''}
+                onChange={(e) =>
+                  setFormData((prev: any) => ({
+                    ...prev,
+                    custom_detail: e.target.value,
+                  }))
+                }
               />
             )}
 
-            <div className="flex justify-between mt-4">
-              <button onClick={handleBack} className="text-sm text-blue-600 underline">Back</button>
-              {formData['custom'] && (
-                <button onClick={handleNext} className="text-sm text-blue-600 underline">Next</button>
-              )}
+            <div className="flex justify-between">
+              <button onClick={handleBack} className="bg-gray-300 text-gray-800 py-2 px-4 rounded hover:bg-gray-400">
+                Back
+              </button>
+              <button onClick={handleNext} className="bg-orange-600 text-white py-2 px-4 rounded hover:bg-orange-700">
+                Next
+              </button>
             </div>
           </>
         )}
@@ -201,6 +216,12 @@ export default function Home() {
               </button>
             </div>
 
+            <div className="flex justify-between mb-6">
+              <button onClick={handleBack} className="bg-gray-300 text-gray-800 py-2 px-4 rounded hover:bg-gray-400">
+                Back
+              </button>
+            </div>
+
             {formData.meetingType && (
               <>
                 <iframe
@@ -209,27 +230,31 @@ export default function Home() {
                   title="Booking"
                 />
 
-                <p className="text-sm text-center mt-4">
-                  {formData.meetingType === 'in_person' ? (
-                    <>
-                      Don’t see a time that works?{' '}
-                      <button onClick={() => handleMeetingType('virtual')} className="underline text-blue-600 hover:text-blue-800">
-                        Try a video call instead
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      Prefer to meet in person?{' '}
-                      <button onClick={() => handleMeetingType('in_person')} className="underline text-blue-600 hover:text-blue-800">
-                        See in-person availability
-                      </button>
-                    </>
-                  )}
-                </p>
+                {formData.meetingType === 'in_person' && (
+                  <p className="text-sm text-center mt-4">
+                    Don’t see a time that works?{' '}
+                    <button
+                      onClick={() => handleMeetingType('virtual')}
+                      className="underline text-blue-600 hover:text-blue-800"
+                    >
+                      Try a video call instead
+                    </button>
+                  </p>
+                )}
+
+                {formData.meetingType === 'virtual' && (
+                  <p className="text-sm text-center mt-4">
+                    Prefer to meet in person?{' '}
+                    <button
+                      onClick={() => handleMeetingType('in_person')}
+                      className="underline text-blue-600 hover:text-blue-800"
+                    >
+                      See in-person availability
+                    </button>
+                  </p>
+                )}
               </>
             )}
-
-            <button onClick={handleBack} className="text-sm text-blue-600 underline mt-4 block">Back</button>
           </>
         )}
       </div>
