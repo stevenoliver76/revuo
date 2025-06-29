@@ -20,30 +20,38 @@ export default function Home() {
  useEffect(() => {
   const fetchConfig = async () => {
     const rawQuery = window.location.search;
-    const clientId = new URLSearchParams(rawQuery).get('client_id')?.trim().toLowerCase();
-    
+    const clientId = new URLSearchParams(rawQuery).get('client_id')?.trim();
     console.log('Raw query string:', rawQuery);
-    console.log('Client ID:', JSON.stringify(clientId));
+    console.log('Client ID:', clientId);
 
     if (clientId) {
       const { data, error } = await supabase
         .from('review_configs')
         .select('*')
         .eq('client_id', clientId)
-        .maybeSingle();
+        .maybeSingle(); // Avoids crash if multiple or zero
 
       console.log('Supabase response:', { data, error });
 
-      if (data) {
-        setSelectedQuestions(data.selected_questions || []);
-        if (data.custom_question) {
-          setCustomQuestion(data.custom_question);
-        }
-      } else {
-        console.error('No config found for this client');
+      if (error) {
+        console.error('❌ Supabase fetch error:', error.message);
+      }
+
+      if (!data) {
+        console.warn('⚠️ No config found for this client');
+        // Optional: show fallback UI
+        return;
+      }
+
+      setSelectedQuestions(data.selected_questions || []);
+      if (data.custom_question) {
+        setCustomQuestion(data.custom_question);
       }
     }
   };
+
+  fetchConfig();
+}, []);
 
   fetchConfig();
 }, []);
