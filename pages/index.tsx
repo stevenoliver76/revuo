@@ -24,34 +24,26 @@ export default function Home() {
     console.log('Raw query string:', rawQuery);
     console.log('Client ID:', clientId);
 
-    if (!clientId) {
-      console.warn('❌ No client ID found in URL.');
-      return;
-    }
+    if (clientId) {
+      const { data, error } = await supabase
+        .from('review_configs')
+        .select('*')
+        .eq('client_id', clientId)
+        .maybeSingle();
 
-    const { data, error } = await supabase
-      .from('review_configs')
-      .select('*')
-      .eq('client_id', clientId)
-      .maybeSingle();
+      console.log('✅ Supabase response:', data);
 
-    console.log('✅ Supabase response:', data);
-
-    if (error) {
-      console.error('❌ Supabase error:', error.message);
-    }
-
-    if (data) {
-      setSelectedQuestions(data.selected_questions || []);
-      if (data.custom_question) {
-        setCustomQuestion(data.custom_question);
+      if (data) {
+        setSelectedQuestions(data.selected_questions || []);
+        setCustomQuestion(data.custom_question || null);
+        setStep(0); // <—— crucial: reset to start step after loading config
+      } else {
+        console.warn('⚠️ No config found for this client.');
       }
-    } else {
-      console.warn('⚠️ No config found for this client.');
     }
   };
 
-  fetchConfig(); //
+  fetchConfig();
 }, []);
 
   const handleAnswer = (answer: string) => {
