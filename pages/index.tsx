@@ -243,6 +243,34 @@ useEffect(() => {
               ))}
             </div>
 
+                {formData.meetingType === 'in_person' && (
+      <div className="mt-4 text-left">
+        <label className="block font-medium mb-2">Where would you like to meet?</label>
+        <select
+          className="w-full p-2 border rounded"
+          value={formData.location || ''}
+          onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+        >
+          <option value="">Select a location</option>
+          <option value="Office">Office</option>
+          <option value="Home Visit">Home Visit</option>
+          <option value="Other">Other</option>
+        </select>
+
+        {formData.location === 'Other' && (
+          <input
+            type="text"
+            className="w-full p-2 border rounded mt-2"
+            placeholder="Please specify"
+            value={formData.customLocationNote || ''}
+            onChange={(e) =>
+              setFormData({ ...formData, customLocationNote: e.target.value })
+            }
+          />
+        )}
+      </div>
+    )}
+
             {formData.meetingType && (
               <>
                 <iframe
