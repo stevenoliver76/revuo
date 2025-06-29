@@ -19,39 +19,39 @@ export default function Home() {
 
   const submitResponses = async () => {
   try {
-    await fetch('/api/notify', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        to: 'YOUR_EMAIL_HERE', // replace with your email for now
-        clientName: 'Client',  // optional dynamic name
-        meetingType: formData.meetingType,
+    const rawQuery = window.location.search;
+    const clientId = new URLSearchParams(rawQuery).get('client_id')?.trim();
+
+    if (!clientId) return;
+
+    const { error } = await supabase.from('review_responses').insert([
+      {
+        client_id: clientId,
         responses: formData,
-      }),
-    });
+        custom_response: formData.customResponse || null,
+        meeting_type: formData.meetingType || null,
+      },
+    ]);
+
+    if (error) {
+      console.error('❌ Supabase insert error:', error);
+    } else {
+      console.log('✅ Responses submitted to Supabase');
+
+      // Notify adviser by email
+      await fetch('/api/send-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          adviserEmail: 'youremail@example.com',
+          clientName: clientId,
+          meetingType: formData.meetingType,
+          answers: formData,
+        }),
+      });
+    }
   } catch (err) {
-    console.error('Failed to notify adviser:', err);
-  }
-};
-
-const submitResponses = async () => {
-  const clientId = new URLSearchParams(window.location.search).get('client_id')?.trim();
-
-  if (!clientId) return;
-
-  const { error } = await supabase.from('review_responses').insert([
-    {
-      client_id: clientId,
-      responses: formData,
-      custom_response: formData.customResponse || null,
-      meeting_type: formData.meetingType || null,
-    },
-  ]);
-
-  if (error) {
-    console.error('❌ Error submitting responses:', error.message);
-  } else {
-    console.log('✅ Responses submitted!');
+    console.error('❌ Submission error:', err);
   }
 };
 
