@@ -17,60 +17,56 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-      const submitResponses = async () => {
-    const clientId = new URLSearchParams(window.location.search).get('client_id');
+const submitResponses = async () => {
+  const clientId = new URLSearchParams(window.location.search).get('client_id')?.trim();
+  if (!clientId) return;
 
-    const { data, error } = await supabase.from('review_responses').insert([
-      {
-        client_id: clientId,
-        adviser_name: 'Adam Fraser', // You can make this dynamic later
-        responses: selectedQuestions.reduce((acc, key) => {
-          acc[key] = formData[key];
-          return acc;
-        }, {} as Record<string, string>),
-        custom_response: formData.customResponse || '',
-        meeting_type: formData.meetingType,
-      },
-    ]);
-
-    if (error) {
-      console.error('❌ Error submitting responses:', error.message);
-    } else {
-      console.log('✅ Review responses submitted:', data);
-    }
+  const payload = {
+    client_id: clientId,
+    responses: formData,
   };
-    const fetchConfig = async () => {
-      const rawQuery = window.location.search;
-      const clientId = new URLSearchParams(rawQuery).get('client_id')?.trim();
-      console.log('Raw query string:', rawQuery);
-      console.log('Client ID:', clientId);
 
-      if (clientId) {
-        const { data, error } = await supabase
-          .from('review_configs')
-          .select('*')
-          .eq('client_id', clientId)
-          .maybeSingle();
+  const { error } = await supabase.from('review_responses').insert([payload]);
 
-        console.log('✅ Supabase response:', data);
+  if (error) {
+    console.error('❌ Error submitting responses:', error.message);
+  } else {
+    console.log('✅ Responses submitted');
+  }
+};
 
-        if (data) {
-          setSelectedQuestions(data.selected_questions || []);
-          if (data.custom_question) {
-            setCustomQuestion(data.custom_question);
-          }
-        } else {
-          console.warn('⚠️ No config found for this client.');
-          setError('No config found for this client');
+useEffect(() => {
+  const fetchConfig = async () => {
+    const rawQuery = window.location.search;
+    const clientId = new URLSearchParams(rawQuery).get('client_id')?.trim();
+    console.log('Raw query string:', rawQuery);
+    console.log('Client ID:', clientId);
+
+    if (clientId) {
+      const { data, error } = await supabase
+        .from('review_configs')
+        .select('*')
+        .eq('client_id', clientId)
+        .maybeSingle();
+
+      console.log('✅ Supabase response:', data);
+
+      if (data) {
+        setSelectedQuestions(data.selected_questions || []);
+        if (data.custom_question) {
+          setCustomQuestion(data.custom_question);
         }
+      } else {
+        console.warn('⚠️ No config found for this client.');
+        setError('No config found for this client');
       }
+    }
 
-      setLoading(false);
-    };
+    setLoading(false);
+  };
 
-    fetchConfig();
-  }, []);
+  fetchConfig();
+}, []);
 
   const currentKey = selectedQuestions[step - 1];
 
