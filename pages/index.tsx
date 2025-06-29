@@ -16,41 +16,41 @@ export default function Home() {
   const [customQuestion, setCustomQuestion] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
-useEffect(() => {
-  const fetchConfig = async () => {
-    const rawQuery = window.location.search;
-    const clientId = new URLSearchParams(rawQuery).get('client_id')?.trim();
-    console.log('Raw query string:', rawQuery);
-    console.log('Client ID:', clientId);
+  useEffect(() => {
+    const fetchConfig = async () => {
+      const rawQuery = window.location.search;
+      const clientId = new URLSearchParams(rawQuery).get('client_id')?.trim();
 
-    if (clientId) {
-      const { data, error } = await supabase
-        .from('review_configs')
-        .select('*')
-        .eq('client_id', clientId)
-        .limit(1)
-        .maybeSingle();
+      console.log('Raw query string:', rawQuery);
+      console.log('Client ID:', clientId);
 
-      console.log('✅ Supabase response:', data);
+      if (clientId) {
+        const { data, error } = await supabase
+          .from('review_configs')
+          .select('*')
+          .eq('client_id', clientId)
+          .limit(1)
+          .maybeSingle();
 
-      if (data) {
-  setSelectedQuestions(data.selected_questions || []);
-  if (data.custom_question) {
-    setCustomQuestion(data.custom_question);
-  }
-  setLoading(false);
-} else {
-  console.warn('⚠️ No config found for this client.');
-  setError('No config found for this client'); // ✅ This is valid now
-  setLoading(false);
-}
-    }
-  };
+        console.log('✅ Supabase response:', data);
 
-  fetchConfig();
-}, []);
+        if (data) {
+          setSelectedQuestions(data.selected_questions || []);
+          if (data.custom_question) {
+            setCustomQuestion(data.custom_question);
+          }
+        } else {
+          console.warn('⚠️ No config found for this client.');
+          setErrorMessage('No config found for this client');
+        }
+      }
+
+      setLoading(false);
+    };
+
+    fetchConfig();
+  }, []);
 
   const handleAnswer = (answer: string) => {
     const currentKey = selectedQuestions[step - 1];
@@ -58,34 +58,15 @@ useEffect(() => {
     setStep(step + 1);
   };
 
-  const handleMeetingType = (type: string) => {
-    setFormData({ ...formData, meetingType: type });
-  };
-
   const handleBack = () => {
     setStep(step - 1);
   };
 
+  const handleMeetingType = (type: string) => {
+    setFormData({ ...formData, meetingType: type });
+  };
+
   const currentKey = selectedQuestions[step - 1];
-
-  if (loading) {
-    return (
-      <main className="min-h-screen flex items-center justify-center">
-        <p>Loading...</p>
-      </main>
-    );
-  }
-
-  if (errorMessage) {
-    return (
-      <main className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <h2 className="text-xl text-red-600 font-bold mb-2">{errorMessage}</h2>
-          <p>Please check the client URL or try again later.</p>
-        </div>
-      </main>
-    );
-  }
 
   return (
     <main
@@ -99,116 +80,151 @@ useEffect(() => {
       }}
     >
       <div className="bg-white bg-opacity-90 p-8 rounded-lg shadow-lg max-w-xl w-full text-center">
-        {step === 0 && (
+        {loading ? (
+          <p>Loading...</p>
+        ) : errorMessage ? (
+          <p className="text-red-600">{errorMessage}</p>
+        ) : (
           <>
-            <h1 className="text-3xl font-bold mb-4">Your Upcoming Review</h1>
-            <p className="text-gray-700 mb-6">
-              Let’s help you get it booked — but first, a couple of quick questions to tailor your meeting.
-            </p>
-            <button
-              onClick={() => setStep(1)}
-              className="bg-orange-600 text-white py-2 px-6 rounded hover:bg-orange-700"
-            >
-              Start
-            </button>
-          </>
-        )}
-
-        {step > 0 && step <= selectedQuestions.length && (
-          <>
-            <h2 className="text-xl font-semibold mb-4">{QUESTIONS[currentKey]}</h2>
-            <div className="flex justify-center gap-4 mb-4">
-              <button
-                onClick={() => handleAnswer('Yes')}
-                className="bg-orange-600 text-white py-2 px-4 rounded hover:bg-orange-700"
-              >
-                Yes
-              </button>
-              <button
-                onClick={() => handleAnswer('No')}
-                className="bg-gray-300 text-gray-800 py-2 px-4 rounded hover:bg-gray-400"
-              >
-                No
-              </button>
-            </div>
-            <button onClick={handleBack} className="text-sm text-blue-600 underline">
-              Back
-            </button>
-          </>
-        )}
-
-        {step === selectedQuestions.length + 1 && customQuestion && (
-          <>
-            <h2 className="text-xl font-semibold mb-4">{customQuestion}</h2>
-            <div className="flex justify-center gap-4 mb-4">
-              <button
-                onClick={() => handleAnswer('Yes')}
-                className="bg-orange-600 text-white py-2 px-4 rounded hover:bg-orange-700"
-              >
-                Yes
-              </button>
-              <button
-                onClick={() => handleAnswer('No')}
-                className="bg-gray-300 text-gray-800 py-2 px-4 rounded hover:bg-gray-400"
-              >
-                No
-              </button>
-            </div>
-            <button onClick={handleBack} className="text-sm text-blue-600 underline">
-              Back
-            </button>
-          </>
-        )}
-
-        {step === selectedQuestions.length + (customQuestion ? 2 : 1) && (
-          <>
-            <h2 className="text-xl font-semibold mb-4">How would you like to meet?</h2>
-            <div className="flex justify-center gap-4 mb-6">
-              <button
-                onClick={() => handleMeetingType('virtual')}
-                className={`py-2 px-4 rounded ${formData.meetingType === 'virtual' ? 'bg-orange-600 text-white' : 'bg-gray-200 text-gray-800'}`}
-              >
-                Video Call
-              </button>
-              <button
-                onClick={() => handleMeetingType('in_person')}
-                className={`py-2 px-4 rounded ${formData.meetingType === 'in_person' ? 'bg-orange-600 text-white' : 'bg-gray-200 text-gray-800'}`}
-              >
-                In Person
-              </button>
-            </div>
-
-            {formData.meetingType && (
+            {step === 0 && (
               <>
-                <iframe
-                  src={`https://cal.com/adamfraser/${formData.meetingType}`}
-                  className="w-full h-[700px] border-none"
-                  title="Booking"
-                />
-
-                <p className="text-sm text-center mt-4">
-                  {formData.meetingType === 'in_person' ? (
-                    <>
-                      Don’t see a time that works?{' '}
-                      <button
-                        onClick={() => handleMeetingType('virtual')}
-                        className="underline text-blue-600 hover:text-blue-800"
-                      >
-                        Try a video call instead
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      Prefer to meet in person?{' '}
-                      <button
-                        onClick={() => handleMeetingType('in_person')}
-                        className="underline text-blue-600 hover:text-blue-800"
-                      >
-                        See in-person availability
-                      </button>
-                    </>
-                  )}
+                <h1 className="text-3xl font-bold mb-4">Your Upcoming Review</h1>
+                <p className="text-gray-700 mb-6">
+                  Let’s help you get it booked — but first, a couple of quick questions to tailor your meeting.
                 </p>
+                <button
+                  onClick={() => setStep(1)}
+                  className="bg-orange-600 text-white py-2 px-6 rounded hover:bg-orange-700"
+                >
+                  Start
+                </button>
+              </>
+            )}
+
+            {step > 0 && step <= selectedQuestions.length && (
+              <>
+                <h2 className="text-xl font-semibold mb-4">{QUESTIONS[currentKey]}</h2>
+                <div className="flex justify-center gap-4 mb-4">
+                  <button
+                    onClick={() => handleAnswer('Yes')}
+                    className={`py-2 px-4 rounded ${formData[currentKey] === 'Yes' ? 'bg-orange-600 text-white' : 'bg-gray-200 text-gray-800'}`}
+                  >
+                    Yes
+                  </button>
+                  <button
+                    onClick={() => handleAnswer('No')}
+                    className={`py-2 px-4 rounded ${formData[currentKey] === 'No' ? 'bg-orange-600 text-white' : 'bg-gray-200 text-gray-800'}`}
+                  >
+                    No
+                  </button>
+                </div>
+                {formData[currentKey] === 'Yes' && (
+                  <textarea
+                    placeholder="Tell me more..."
+                    className="w-full p-2 mt-4 border rounded"
+                    onChange={(e) =>
+                      setFormData((prev: any) => ({
+                        ...prev,
+                        [`${currentKey}_detail`]: e.target.value,
+                      }))
+                    }
+                  />
+                )}
+                <button onClick={handleBack} className="text-sm text-blue-600 underline mt-4">
+                  Back
+                </button>
+              </>
+            )}
+
+            {step === selectedQuestions.length + 1 && customQuestion && (
+              <>
+                <h2 className="text-xl font-semibold mb-4">{customQuestion}</h2>
+                <div className="flex justify-center gap-4 mb-4">
+                  <button
+                    onClick={() => handleAnswer('Yes')}
+                    className={`py-2 px-4 rounded ${formData.custom_question === 'Yes' ? 'bg-orange-600 text-white' : 'bg-gray-200 text-gray-800'}`}
+                  >
+                    Yes
+                  </button>
+                  <button
+                    onClick={() => handleAnswer('No')}
+                    className={`py-2 px-4 rounded ${formData.custom_question === 'No' ? 'bg-orange-600 text-white' : 'bg-gray-200 text-gray-800'}`}
+                  >
+                    No
+                  </button>
+                </div>
+                {formData.custom_question === 'Yes' && (
+                  <textarea
+                    placeholder="Tell me more..."
+                    className="w-full p-2 mt-4 border rounded"
+                    onChange={(e) =>
+                      setFormData((prev: any) => ({
+                        ...prev,
+                        custom_question_detail: e.target.value,
+                      }))
+                    }
+                  />
+                )}
+                <button onClick={handleBack} className="text-sm text-blue-600 underline mt-4">
+                  Back
+                </button>
+              </>
+            )}
+
+            {step === selectedQuestions.length + (customQuestion ? 2 : 1) && (
+              <>
+                <h2 className="text-xl font-semibold mb-4">How would you like to meet?</h2>
+                <div className="flex justify-center gap-4 mb-6">
+                  <button
+                    onClick={() => handleMeetingType('virtual')}
+                    className={`py-2 px-4 rounded ${formData.meetingType === 'virtual' ? 'bg-orange-600 text-white' : 'bg-gray-200 text-gray-800'}`}
+                  >
+                    Video Call
+                  </button>
+                  <button
+                    onClick={() => handleMeetingType('in_person')}
+                    className={`py-2 px-4 rounded ${formData.meetingType === 'in_person' ? 'bg-orange-600 text-white' : 'bg-gray-200 text-gray-800'}`}
+                  >
+                    In Person
+                  </button>
+                </div>
+                <button onClick={handleBack} className="text-sm text-blue-600 underline mt-4 mb-4">
+                  Back
+                </button>
+
+                {formData.meetingType && (
+                  <>
+                    <iframe
+                      src={`https://cal.com/adamfraser/${formData.meetingType}`}
+                      className="w-full h-[700px] border-none"
+                      title="Booking"
+                    />
+
+                    {formData.meetingType === 'in_person' && (
+                      <p className="text-sm text-center mt-4">
+                        Don’t see a time that works?{' '}
+                        <button
+                          onClick={() => handleMeetingType('virtual')}
+                          className="underline text-blue-600 hover:text-blue-800"
+                        >
+                          Try a video call instead
+                        </button>
+                      </p>
+                    )}
+
+                    {formData.meetingType === 'virtual' && (
+                      <p className="text-sm text-center mt-4">
+                        Prefer to meet in person?{' '}
+                        <button
+                          onClick={() => handleMeetingType('in_person')}
+                          className="underline text-blue-600 hover:text-blue-800"
+                        >
+                          See in-person availability
+                        </button>
+                      </p>
+                    )}
+                  </>
+                )}
               </>
             )}
           </>
