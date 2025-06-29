@@ -19,12 +19,14 @@ export default function Home() {
 
 const submitResponses = async () => {
   const clientId = new URLSearchParams(window.location.search).get('client_id')?.trim();
-  if (!clientId || !formData) return;
 
-  const { data, error } = await supabase.from('review_responses').insert([
+  if (!clientId) return;
+
+  const { error } = await supabase.from('review_responses').insert([
     {
       client_id: clientId,
       responses: formData,
+      custom_response: formData.customResponse || null,
       meeting_type: formData.meetingType || null,
     },
   ]);
@@ -32,7 +34,7 @@ const submitResponses = async () => {
   if (error) {
     console.error('❌ Error submitting responses:', error.message);
   } else {
-    console.log('✅ Responses submitted:', data);
+    console.log('✅ Responses submitted!');
   }
 };
 
