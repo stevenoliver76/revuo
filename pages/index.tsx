@@ -136,7 +136,7 @@ useEffect(() => {
   <img
     src="/revuo-logo.png"
     alt="Logo"
-    className="absolute top-4 left-4 w-28 h-auto"
+    className="absolute top-6 left-6 w-28 h-auto"
   />
   
   <div className="bg-white bg-opacity-90 p-8 rounded-lg shadow-lg max-w-xl w-full text-center">
