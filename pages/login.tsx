@@ -24,7 +24,7 @@ export default function Login() {
     <main className="min-h-screen flex flex-col items-center justify-center px-4 bg-white relative">
       {/* Logo */}
       <div className="absolute top-6 left-6">
-        <img src="/logo.png" alt="Revuo Logo" className="w-28" />
+        <img src="/revuo-logo.png" alt="Revuo Logo" className="w-28" />
       </div>
 
       {/* Login Box */}
