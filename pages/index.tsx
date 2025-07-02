@@ -123,16 +123,24 @@ useEffect(() => {
 
   return (
     <main
-      className="min-h-screen flex items-center justify-center px-4"
-      style={{
-        backgroundImage: 'url(/logo.png)',
-        backgroundRepeat: 'no-repeat',
-        backgroundPosition: 'center',
-        backgroundSize: '1200px',
-        backgroundColor: 'rgba(255, 255, 255, 0.5)',
-      }}
-    >
-      <div className="bg-white bg-opacity-90 p-8 rounded-lg shadow-lg max-w-xl w-full text-center">
+  className="min-h-screen flex items-center justify-center px-4 relative"
+  style={{
+    backgroundImage: 'url(/logo.png)',
+    backgroundRepeat: 'no-repeat',
+    backgroundPosition: 'center',
+    backgroundSize: '1200px',
+    backgroundColor: 'rgba(255, 255, 255, 0.5)',
+  }}
+>
+  {/* Logo at top-left */}
+  <img
+    src="/revuo-logo.png"
+    alt="Logo"
+    className="absolute top-4 left-4 w-28 h-auto"
+  />
+  
+  <div className="bg-white bg-opacity-90 p-8 rounded-lg shadow-lg max-w-xl w-full text-center">
+    {/* ... rest of your content */}
         {step === 0 && (
           <>
             <h1 className="text-3xl font-bold mb-4">Your Upcoming Review</h1>
