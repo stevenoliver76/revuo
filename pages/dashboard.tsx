@@ -13,7 +13,7 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user || typeof user.email !== 'string') return;
 
     const fetchResponses = async () => {
       const { data, error } = await supabase
@@ -61,7 +61,7 @@ export default function Dashboard() {
               <div className="mt-4">
                 {Object.entries(res.responses || {}).map(([key, val], idx) => (
                   <p key={idx} className="text-sm text-gray-700">
-                    <strong>{key}:</strong> {val}
+                    <strong>{key}:</strong> {typeof val === 'object' ? JSON.stringify(val) : String(val)}
                   </p>
                 ))}
               </div>
