@@ -94,7 +94,7 @@ export default function Dashboard() {
                 {res.responses &&
                   Object.entries(res.responses).map(([key, val], idx) => (
                     <p key={idx} className="text-sm text-gray-700">
-                      <strong>{key}:</strong> {val}
+                      <strong>{key}:</strong> {String(val)}
                     </p>
                   ))}
               </div>
