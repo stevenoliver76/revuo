@@ -1,67 +1,60 @@
 import { useState } from 'react';
-import { useRouter } from 'next/router';
-import { supabase } from '../lib/supabase';
+import { useSupabaseClient } from '@supabase/auth-helpers-react';
 
 export default function Login() {
-  const router = useRouter();
+  const supabase = useSupabaseClient();
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [errorMsg, setErrorMsg] = useState('');
+  const [message, setMessage] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    setLoading(true);
+    setMessage(null);
 
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { error } = await supabase.auth.signInWithOtp({ email });
 
     if (error) {
-      setErrorMsg(error.message);
+      setMessage('Something went wrong. Please try again.');
     } else {
-      router.push('/dashboard');
+      setMessage('Check your email for the login link!');
     }
+
+    setLoading(false);
   };
 
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center px-4 bg-white relative">
-      {/* Logo */}
-      <div className="absolute top-6 left-6">
-        <img src="/revuo-logo.png" alt="Revuo Logo" className="w-28" />
-      </div>
+    <main className="min-h-screen flex items-center justify-center bg-gray-100 px-4">
+      <div className="bg-white p-8 rounded shadow-md w-full max-w-md text-center">
+        <img src="/logo.png" alt="Revuo Logo" className="mx-auto mb-6 h-12" />
 
-      {/* Login Box */}
-      <div className="bg-white border border-gray-200 shadow-md rounded-lg p-8 max-w-md w-full text-center">
-        <h1 className="text-2xl font-semibold text-gray-900 mb-6">Sign in to Revuo</h1>
+        <h1 className="text-2xl font-bold mb-2">Sign in to Revuo</h1>
+        <p className="text-sm text-gray-500 mb-6">You'll receive a magic link in your inbox</p>
 
-        <form onSubmit={handleLogin} className="space-y-4 text-left">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-black"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-black"
-            />
-          </div>
-
-          {errorMsg && <p className="text-sm text-red-600">{errorMsg}</p>}
+        <form onSubmit={handleLogin} className="space-y-4">
+          <input
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@firmname.com"
+            className="w-full px-4 py-2 border rounded"
+          />
 
           <button
             type="submit"
-            className="w-full bg-black text-white py-2 rounded-md hover:bg-gray-900 transition"
+            disabled={loading}
+            className="w-full bg-orange-600 text-white py-2 rounded hover:bg-orange-700 transition disabled:opacity-50"
           >
-            Sign In
+            {loading ? 'Sending...' : 'Send Magic Link'}
           </button>
         </form>
+
+        {message && (
+          <p className="mt-4 text-sm text-gray-700">
+            {message}
+          </p>
+        )}
       </div>
     </main>
   );
