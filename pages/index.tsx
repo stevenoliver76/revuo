@@ -14,133 +14,106 @@ export default function Home() {
   const [formData, setFormData] = useState<any>({});
   const [selectedQuestions, setSelectedQuestions] = useState<string[]>([]);
   const [customQuestion, setCustomQuestion] = useState<string | null>(null);
+  const [adviserEmail, setAdviserEmail] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const submitResponses = async () => {
-  try {
-    const rawQuery = window.location.search;
-    const clientId = new URLSearchParams(rawQuery).get('client_id')?.trim();
+  const currentKey = selectedQuestions[step - 1];
 
+  useEffect(() => {
+    const fetchConfig = async () => {
+      const rawQuery = window.location.search;
+      const clientId = new URLSearchParams(rawQuery).get('client_id')?.trim();
+      console.log('Client ID:', clientId);
+
+      if (clientId) {
+        const { data, error } = await supabase
+          .from('review_configs')
+          .select('*')
+          .eq('client_id', clientId)
+          .maybeSingle();
+
+        if (data) {
+          setSelectedQuestions(data.selected_questions || []);
+          setCustomQuestion(data.custom_question || null);
+          setAdviserEmail(data.adviser_email || null);
+        } else {
+          setError('No config found for this client');
+        }
+      }
+
+      setLoading(false);
+    };
+
+    fetchConfig();
+  }, []);
+
+  const submitResponses = async () => {
+    const clientId = new URLSearchParams(window.location.search).get('client_id')?.trim();
     if (!clientId) return;
 
-    const { error } = await supabase.from('review_responses').insert([
-      {
-        client_id: clientId,
-        responses: formData,
-        custom_response: formData.customResponse || null,
-        meeting_type: formData.meetingType || null,
-      },
-    ]);
+    const responsePayload = {
+      client_id: clientId,
+      responses: formData,
+      custom_response: formData.customResponse || null,
+      meeting_type: formData.meetingType || null,
+      location: formData.location || null,
+      custom_location_note: formData.customLocationNote || null,
+      adviser_email: adviserEmail,
+    };
+
+    const { error } = await supabase.from('review_responses').insert([responsePayload]);
 
     if (error) {
       console.error('❌ Supabase insert error:', error);
     } else {
-      console.log('✅ Responses submitted to Supabase');
+      console.log('✅ Responses submitted');
 
-      // Notify adviser by email
-      await fetch('/api/send-email', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          adviserEmail: 'youremail@example.com',
-          clientName: clientId,
-          meetingType: formData.meetingType,
-          answers: formData,
-        }),
-      });
-    }
-  } catch (err) {
-    console.error('❌ Submission error:', err);
-  }
-};
-
-useEffect(() => {
-  const fetchConfig = async () => {
-    const rawQuery = window.location.search;
-    const clientId = new URLSearchParams(rawQuery).get('client_id')?.trim();
-    console.log('Raw query string:', rawQuery);
-    console.log('Client ID:', clientId);
-
-    if (clientId) {
-      const { data, error } = await supabase
-        .from('review_configs')
-        .select('*')
-        .eq('client_id', clientId)
-        .maybeSingle();
-
-      console.log('✅ Supabase response:', data);
-
-      if (data) {
-        setSelectedQuestions(data.selected_questions || []);
-        if (data.custom_question) {
-          setCustomQuestion(data.custom_question);
-        }
-      } else {
-        console.warn('⚠️ No config found for this client.');
-        setError('No config found for this client');
+      if (adviserEmail) {
+        await fetch('/api/send-email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            adviserEmail,
+            clientName: clientId,
+            meetingType: formData.meetingType,
+            answers: formData,
+          }),
+        });
       }
     }
-
-    setLoading(false);
   };
 
-  fetchConfig();
-}, []);
-
-useEffect(() => {
-  if (formData.meetingType) {
-    submitResponses();
-  }
-}, [formData.meetingType]);
-
-useEffect(() => {
-  if (formData.meetingType) {
-    submitResponses();
-  }
-}, [formData.meetingType]);
-
-  const currentKey = selectedQuestions[step - 1];
+  useEffect(() => {
+    if (formData.meetingType) {
+      submitResponses();
+    }
+  }, [formData.meetingType]);
 
   const handleAnswer = (answer: string) => {
     setFormData({ ...formData, [currentKey]: answer });
   };
 
-  const handleNext = () => {
-    setStep(step + 1);
-  };
-
-  const handleBack = () => {
-    setStep(step - 1);
-  };
-
-  const handleMeetingType = (type: string) => {
-    setFormData({ ...formData, meetingType: type });
-  };
+  const handleNext = () => setStep((s) => s + 1);
+  const handleBack = () => setStep((s) => s - 1);
+  const handleMeetingType = (type: string) => setFormData({ ...formData, meetingType: type });
 
   if (loading) return <div className="text-center p-10">Loading...</div>;
   if (error) return <div className="text-center p-10 text-red-600">{error}</div>;
 
   return (
     <main
-  className="min-h-screen flex items-center justify-center px-4 relative"
-  style={{
-    backgroundImage: 'url(/logo.png)',
-    backgroundRepeat: 'no-repeat',
-    backgroundPosition: 'center',
-    backgroundSize: '1200px',
-    backgroundColor: 'rgba(255, 255, 255, 0.5)',
-  }}
->
-  {/* Logo at top-left */}
-  <img
-    src="/revuo-logo.png"
-    alt="Logo"
-    className="absolute top-6 left-6 w-28 h-auto"
-  />
-  
-  <div className="bg-white bg-opacity-90 p-8 rounded-lg shadow-lg max-w-xl w-full text-center">
-    {/* ... rest of your content */}
+      className="min-h-screen flex items-center justify-center px-4 relative"
+      style={{
+        backgroundImage: 'url(/logo.png)',
+        backgroundRepeat: 'no-repeat',
+        backgroundPosition: 'center',
+        backgroundSize: '1200px',
+        backgroundColor: 'rgba(255, 255, 255, 0.5)',
+      }}
+    >
+      <img src="/revuo-logo.png" alt="Logo" className="absolute top-6 left-6 w-28 h-auto" />
+      <div className="bg-white bg-opacity-90 p-8 rounded-lg shadow-lg max-w-xl w-full text-center">
         {step === 0 && (
           <>
             <h1 className="text-3xl font-bold mb-4">Your Upcoming Review</h1>
@@ -251,33 +224,33 @@ useEffect(() => {
               ))}
             </div>
 
-                {formData.meetingType === 'in_person' && (
-      <div className="mt-4 text-left">
-        <label className="block font-medium mb-2">Where would you like to meet?</label>
-        <select
-          className="w-full p-2 border rounded"
-          value={formData.location || ''}
-          onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-        >
-          <option value="">Select a location</option>
-          <option value="Office">Office</option>
-          <option value="Home Visit">Home Visit</option>
-          <option value="Other">Other</option>
-        </select>
+            {formData.meetingType === 'in_person' && (
+              <div className="mt-4 text-left">
+                <label className="block font-medium mb-2">Where would you like to meet?</label>
+                <select
+                  className="w-full p-2 border rounded"
+                  value={formData.location || ''}
+                  onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                >
+                  <option value="">Select a location</option>
+                  <option value="Office">Office</option>
+                  <option value="Home Visit">Home Visit</option>
+                  <option value="Other">Other</option>
+                </select>
 
-        {formData.location === 'Other' && (
-          <input
-            type="text"
-            className="w-full p-2 border rounded mt-2"
-            placeholder="Please specify"
-            value={formData.customLocationNote || ''}
-            onChange={(e) =>
-              setFormData({ ...formData, customLocationNote: e.target.value })
-            }
-          />
-        )}
-      </div>
-    )}
+                {formData.location === 'Other' && (
+                  <input
+                    type="text"
+                    className="w-full p-2 border rounded mt-2"
+                    placeholder="Please specify"
+                    value={formData.customLocationNote || ''}
+                    onChange={(e) =>
+                      setFormData({ ...formData, customLocationNote: e.target.value })
+                    }
+                  />
+                )}
+              </div>
+            )}
 
             {formData.meetingType && (
               <>
@@ -286,30 +259,11 @@ useEffect(() => {
                   className="w-full h-[700px] border-none"
                   title="Booking"
                   onLoad={() => {
-                    //Delay to ensure meetingType is set
-                    setTimeout (() => {
+                    setTimeout(() => {
                       submitResponses();
-                    }, 1000); // waits 1 second before submitting
-                    }}
+                    }, 1000);
+                  }}
                 />
-
-                <p className="text-sm text-center mt-4">
-                  {formData.meetingType === 'in_person'
-                    ? "Don’t see a time that works? "
-                    : "Prefer to meet in person? "}
-                  <button
-                    onClick={() =>
-                      handleMeetingType(
-                        formData.meetingType === 'in_person' ? 'virtual' : 'in_person'
-                      )
-                    }
-                    className="underline text-blue-600 hover:text-blue-800"
-                  >
-                    {formData.meetingType === 'in_person'
-                      ? 'Try a video call instead'
-                      : 'See in-person availability'}
-                  </button>
-                </p>
               </>
             )}
           </>
@@ -318,4 +272,3 @@ useEffect(() => {
     </main>
   );
 }
-
