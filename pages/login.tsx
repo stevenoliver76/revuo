@@ -22,8 +22,8 @@ export default function LoginPage() {
           <Image
             src="/revuo-logo.png"
             alt="Revuo Logo"
-            width={60}
-            height={60}
+            width={180}
+            height={180}
             priority
           />
         </div>
