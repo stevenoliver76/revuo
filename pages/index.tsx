@@ -52,6 +52,19 @@ export default function Home() {
     const clientId = new URLSearchParams(window.location.search).get('client_id')?.trim();
     if (!clientId) return;
 
+    const { data: configData, error: configError } = await supabase
+  .from('review_configs')
+  .select('adviser_email')
+  .eq('client_id', clientId)
+  .maybeSingle();
+
+if (configError) {
+  console.error('❌ Failed to fetch adviser email:', configError);
+  return;
+}
+
+const adviserEmail = configData?.adviser_email || 'fallback@example.com';
+
     const responsePayload = {
       client_id: clientId,
       responses: formData,
