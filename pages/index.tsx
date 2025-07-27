@@ -62,7 +62,7 @@ export default function Home() {
       adviser_email: adviserEmail,
     };
 
-    const { error } = await supabase.from('review_responses').insert([responsePayload]);
+    const { error } = await supabase.from('client_responses').insert([responsePayload]);
 
     if (error) {
       console.error('❌ Supabase insert error:', error);
