@@ -264,6 +264,23 @@ export default function Home() {
                     }, 1000);
                   }}
                 />
+                <p className="text-sm text-center mt-4">
+  {formData.meetingType === 'in_person'
+    ? "Don’t see a time that works? "
+    : "Prefer to meet in person? "}
+  <button
+    onClick={() =>
+      handleMeetingType(
+        formData.meetingType === 'in_person' ? 'virtual' : 'in_person'
+      )
+    }
+    className="underline text-blue-600 hover:text-blue-800"
+  >
+    {formData.meetingType === 'in_person'
+      ? 'Try a video call instead'
+      : 'See in-person availability'}
+  </button>
+</p>
               </>
             )}
           </>
