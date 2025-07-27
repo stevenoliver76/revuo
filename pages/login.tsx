@@ -1,61 +1,57 @@
 import { useState } from 'react';
 import { useSupabaseClient } from '@supabase/auth-helpers-react';
+import Image from 'next/image';
 
-export default function Login() {
+export default function LoginPage() {
   const supabase = useSupabaseClient();
   const [email, setEmail] = useState('');
-  const [message, setMessage] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [sent, setSent] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-    setMessage(null);
-
     const { error } = await supabase.auth.signInWithOtp({ email });
-
-    if (error) {
-      setMessage('Something went wrong. Please try again.');
-    } else {
-      setMessage('Check your email for the login link!');
-    }
-
-    setLoading(false);
+    if (!error) setSent(true);
   };
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-gray-100 px-4">
-      <div className="bg-white p-8 rounded shadow-md w-full max-w-md text-center">
-        <img src="/logo.png" alt="Revuo Logo" className="mx-auto mb-6 h-12" />
+    <div className="flex items-center justify-center min-h-screen bg-[#f8f5ee]">
+      <div className="w-full max-w-md bg-white p-8 rounded-lg shadow text-center">
 
-        <h1 className="text-2xl font-bold mb-2">Sign in to Revuo</h1>
-        <p className="text-sm text-gray-500 mb-6">You'll receive a magic link in your inbox</p>
-
-        <form onSubmit={handleLogin} className="space-y-4">
-          <input
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@firmname.com"
-            className="w-full px-4 py-2 border rounded"
+        {/* Revuo logo */}
+        <div className="flex justify-center mb-6">
+          <Image
+            src="/revuo-logo.png"
+            alt="Revuo Logo"
+            width={60}
+            height={60}
+            priority
           />
+        </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-orange-600 text-white py-2 rounded hover:bg-orange-700 transition disabled:opacity-50"
-          >
-            {loading ? 'Sending...' : 'Send Magic Link'}
-          </button>
-        </form>
+        <h1 className="text-2xl font-bold text-[#111827] mb-2">Sign in to Revuo</h1>
+        <p className="text-gray-600 mb-6">You’ll receive a magic link in your inbox</p>
 
-        {message && (
-          <p className="mt-4 text-sm text-gray-700">
-            {message}
-          </p>
+        {sent ? (
+          <p className="text-green-600 font-medium">Magic link sent! Check your inbox.</p>
+        ) : (
+          <form onSubmit={handleLogin}>
+            <input
+              type="email"
+              required
+              placeholder="you@firmname.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full px-4 py-2 border border-gray-300 rounded mb-4 focus:outline-none focus:ring-2 focus:ring-[#111827]"
+            />
+            <button
+              type="submit"
+              className="w-full bg-[#111827] hover:bg-black text-white font-semibold py-2 px-4 rounded transition"
+            >
+              Send Magic Link
+            </button>
+          </form>
         )}
       </div>
-    </main>
+    </div>
   );
 }
