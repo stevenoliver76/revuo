@@ -9,7 +9,7 @@ export default function Dashboard() {
     <img
       src="/revuo-logo.png"
       alt="Revuo"
-      className="h-20 w-auto"
+      className="h-25 w-auto"
     />
     <h1 className="text-lg font-medium text-slate-700">
       Adviser Dashboard
@@ -21,7 +21,7 @@ export default function Dashboard() {
     <img
       src="/logo.png"   // Replace with actual filename (e.g., harvest.png)
       alt="Firm Logo"
-      className="h-15 w-auto"
+      className="h-4 w-auto"
     />
   </div>
 </header>
