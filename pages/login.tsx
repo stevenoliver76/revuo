@@ -8,15 +8,18 @@ export default function LoginPage() {
   const [sent, setSent] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const { error } = await supabase.auth.signInWithOtp({
-  email,
-  options: {
-    emailRedirectTo: `${process.env.NEXT_PUBLIC_BASE_URL}/dashboard`,
-  },
-});
-    if (!error) setSent(true);
-  };
+  e.preventDefault();
+  console.log('Login button clicked'); // ✅ Add this line
+
+  const { error } = await supabase.auth.signInWithOtp({
+    email,
+    options: {
+      emailRedirectTo: `${process.env.NEXT_PUBLIC_BASE_URL}/dashboard`,
+    },
+  });
+
+  if (!error) setSent(true);
+};
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-[#f8f5ee]">
