@@ -6,20 +6,32 @@ export default function LoginPage() {
   const supabase = useSupabaseClient();
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
   const handleLogin = async (e: React.FormEvent) => {
-  e.preventDefault();
-  console.log('Login button clicked'); // ✅ Add this line
+    e.preventDefault();
+    console.log('🔐 Login button clicked');
 
-  const { error } = await supabase.auth.signInWithOtp({
-    email,
-    options: {
-      emailRedirectTo: `${process.env.NEXT_PUBLIC_BASE_URL}/dashboard`,
-    },
-  });
+    if (!email) {
+      setErrorMsg('Please enter an email address.');
+      return;
+    }
 
-  if (!error) setSent(true);
-};
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: {
+        emailRedirectTo: 'https://revuo.vercel.app/dashboard', // 🔁 Update this to your live domain
+      },
+    });
+
+    if (error) {
+      console.error('❌ Error sending magic link:', error.message);
+      setErrorMsg('Failed to send magic link. Please try again.');
+    } else {
+      console.log('✅ Magic link sent');
+      setSent(true);
+    }
+  };
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-[#f8f5ee]">
@@ -40,7 +52,7 @@ export default function LoginPage() {
         <p className="text-gray-600 mb-6">You’ll receive a magic link in your inbox</p>
 
         {sent ? (
-          <p className="text-green-600 font-medium">Magic link sent! Check your inbox.</p>
+          <p className="text-green-600 font-medium">✅ Magic link sent! Check your inbox.</p>
         ) : (
           <form onSubmit={handleLogin}>
             <input
@@ -57,6 +69,10 @@ export default function LoginPage() {
             >
               Send Magic Link
             </button>
+
+            {errorMsg && (
+              <p className="mt-4 text-red-600 font-medium">{errorMsg}</p>
+            )}
           </form>
         )}
       </div>
