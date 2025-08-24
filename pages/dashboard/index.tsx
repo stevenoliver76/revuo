@@ -4,15 +4,9 @@ import { useRouter } from 'next/router';
 import { GetServerSidePropsContext } from 'next';
 import { createServerSupabaseClient } from '@supabase/auth-helpers-nextjs';
 import Sidebar from '../../components/Sidebar';
+import { supabase } from '../../lib/supabase';
 
-type Client = {
-  id: string;
-  name: string;
-  email: string;
-  next_review_date: string | null;
-  status: string | null;
-};
-
+// 🔐 SSR session enforcement
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const supabase = createServerSupabaseClient(ctx);
   const {
@@ -36,10 +30,22 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   };
 }
 
+// 🧠 Client type (optional)
+type Client = {
+  id: string;
+  name: string;
+  client_email: string;
+  review_due_date: string;
+  selected_questions: string[];
+  custom_question?: string;
+  review_completed: boolean;
+  created_at: string;
+};
+
 export default function Dashboard() {
   const user = useUser();
   const router = useRouter();
-  const [clients, setClients] = useState<Client[]>([]); // ✅ typed correctly
+  const [clients, setClients] = useState<Client[]>([]);
 
   useEffect(() => {
     if (user === null) {
@@ -48,15 +54,18 @@ export default function Dashboard() {
   }, [user, router]);
 
   useEffect(() => {
-    const fetchClients = async () => {
-      if (!user?.email) return;
-
-      const res = await fetch(`/api/clients?adviser_email=${user.email}`);
-      const data = await res.json();
-      setClients(data || []);
+    const loadClients = async () => {
+      const { data, error } = await supabase.from('clients').select('*');
+      if (error) {
+        console.error('Error loading clients:', error.message);
+      } else {
+        setClients(data || []);
+      }
     };
 
-    fetchClients();
+    if (user) {
+      loadClients();
+    }
   }, [user]);
 
   if (user === undefined) return <p>Loading user...</p>;
@@ -74,20 +83,26 @@ export default function Dashboard() {
         <section className="max-w-6xl mx-auto">
           <h1 className="text-2xl font-semibold mb-4">Welcome, {user.email}</h1>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {clients.length > 0 ? (
-              clients.map((client) => (
-                <div key={client.id} className="bg-white p-4 shadow rounded">
-                  <h2 className="font-bold text-lg">{client.name}</h2>
-                  <p className="text-sm text-gray-600">{client.email}</p>
-                  <p className="text-sm">Next Review: {client.next_review_date || 'Not set'}</p>
-                  <p className="text-sm">Status: {client.status || 'Pending'}</p>
+          {clients.length === 0 ? (
+            <p>No clients yet.</p>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {clients.map((client) => (
+                <div
+                  key={client.id}
+                  className="bg-white rounded shadow p-4 border border-gray-200"
+                >
+                  <h2 className="text-lg font-semibold">{client.name}</h2>
+                  <p>Email: {client.client_email}</p>
+                  <p>Next Review: {client.review_due_date || 'Not set'}</p>
+                  <p>
+                    Status:{' '}
+                    {client.review_completed ? '✅ Completed' : '⏳ Not completed'}
+                  </p>
                 </div>
-              ))
-            ) : (
-              <p>No clients yet.</p>
-            )}
-          </div>
+              ))}
+            </div>
+          )}
         </section>
       </div>
     </div>
