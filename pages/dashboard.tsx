@@ -40,7 +40,6 @@ export default function Dashboard() {
 }
 import { createServerComponentClient } from '@supabase/auth-helpers-nextjs';
 import { GetServerSidePropsContext } from 'next';
-import { getUser } from '@supabase/auth-helpers-react';
 
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   const supabase = createServerComponentClient({ cookies: () => ctx.req.cookies });
@@ -61,7 +60,6 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   return {
     props: {
       initialSession: session,
-      user: session.user,
     },
   };
 }
