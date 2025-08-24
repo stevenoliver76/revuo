@@ -20,7 +20,7 @@ export default function LoginPage() {
     const { error } = await supabase.auth.signInWithOtp({
       email,
       options: {
-        emailRedirectTo: 'https://revuo.vercel.app/dashboard', // 🔁 Update this to your live domain
+        emailRedirectTo: 'https://revuo.co.uk/dashboard, // 🔁 Update this to your live domain
       },
     });
 
