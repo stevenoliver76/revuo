@@ -9,7 +9,12 @@ export default function LoginPage() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    const { error } = await supabase.auth.signInWithOtp({ email });
+    const { error } = await supabase.auth.signInWithOtp({
+  email,
+  options: {
+    emailRedirectTo: `${process.env.NEXT_PUBLIC_BASE_URL}/dashboard`,
+  },
+});
     if (!error) setSent(true);
   };
 
