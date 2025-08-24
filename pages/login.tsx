@@ -5,31 +5,25 @@ import Image from 'next/image';
 export default function LoginPage() {
   const supabase = useSupabaseClient();
   const [email, setEmail] = useState('');
-  const [sent, setSent] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
+  const [password, setPassword] = useState('');
+  const [message, setMessage] = useState('');
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('🔐 Login button clicked');
+    setMessage(''); // Clear old messages
 
-    if (!email) {
-      setErrorMsg('Please enter an email address.');
-      return;
-    }
-
-    const { error } = await supabase.auth.signInWithOtp({
+    const { error } = await supabase.auth.signInWithPassword({
       email,
-      options: {
-        emailRedirectTo: 'https://revuo.co.uk/dashboard' ,
-      },
+      password,
     });
 
     if (error) {
-      console.error('❌ Error sending magic link:', error.message);
-      setErrorMsg('Failed to send magic link. Please try again.');
+      console.error(error.message);
+      setMessage('❌ ' + error.message);
     } else {
-      console.log('✅ Magic link sent');
-      setSent(true);
+      setMessage('✅ Logged in! Redirecting...');
+      // Optional: redirect manually if needed
+      // router.push('/dashboard');
     }
   };
 
@@ -49,31 +43,35 @@ export default function LoginPage() {
         </div>
 
         <h1 className="text-2xl font-bold text-[#111827] mb-2">Sign in to Revuo</h1>
-        <p className="text-gray-600 mb-6">You’ll receive a magic link in your inbox</p>
+        <p className="text-gray-600 mb-6">Enter your email and password</p>
 
-        {sent ? (
-          <p className="text-green-600 font-medium">✅ Magic link sent! Check your inbox.</p>
-        ) : (
-          <form onSubmit={handleLogin}>
-            <input
-              type="email"
-              required
-              placeholder="you@firmname.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded mb-4 focus:outline-none focus:ring-2 focus:ring-[#111827]"
-            />
-            <button
-              type="submit"
-              className="w-full bg-[#111827] hover:bg-black text-white font-semibold py-2 px-4 rounded transition"
-            >
-              Send Magic Link
-            </button>
+        <form onSubmit={handleLogin}>
+          <input
+            type="email"
+            required
+            placeholder="you@firmname.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="w-full px-4 py-2 border border-gray-300 rounded mb-4 focus:outline-none focus:ring-2 focus:ring-[#111827]"
+          />
+          <input
+            type="password"
+            required
+            placeholder="Your password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="w-full px-4 py-2 border border-gray-300 rounded mb-4 focus:outline-none focus:ring-2 focus:ring-[#111827]"
+          />
+          <button
+            type="submit"
+            className="w-full bg-[#111827] hover:bg-black text-white font-semibold py-2 px-4 rounded transition"
+          >
+            Sign In
+          </button>
+        </form>
 
-            {errorMsg && (
-              <p className="mt-4 text-red-600 font-medium">{errorMsg}</p>
-            )}
-          </form>
+        {message && (
+          <p className="mt-4 text-sm text-gray-700">{message}</p>
         )}
       </div>
     </div>
