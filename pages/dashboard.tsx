@@ -4,25 +4,19 @@ export default function Dashboard() {
     <main className="min-h-screen bg-[#f8f6f2] text-slate-900">
       {/* Header */}
 <header className="flex items-center justify-between p-6 border-b bg-white shadow-sm">
-  {/* Left: Revuo logo + title */}
-  <div className="flex items-center gap-3">
-    <img
-      src="/revuo-logo.png"
-      alt="Revuo"
-      className="h-25 w-auto"
-    />
-    <h1 className="text-lg font-medium text-slate-700">
-      Adviser Dashboard
-    </h1>
-  </div>
+  {/* Revuo logo - top left */}
+<img
+  src="/revuo-logo.png"
+  alt="Revuo Logo"
+  className="absolute top-4 left-4 w-24 h-auto"
+/>
 
-  {/* Right: Firm logo */}
-  <div>
-    <img
-      src="/logo.png"   // Replace with actual filename (e.g., harvest.png)
-      alt="Firm Logo"
-      className="h-4 w-auto"
-    />
+{/* Firm logo - top right */}
+<img
+  src="/logo.png"
+  alt="Firm Logo"
+  className="absolute top-4 right-4 w-24 h-auto"
+/>
   </div>
 </header>
 
