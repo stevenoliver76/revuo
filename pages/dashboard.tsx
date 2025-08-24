@@ -1,16 +1,12 @@
 import { useEffect } from 'react';
 import { useUser } from '@supabase/auth-helpers-react';
 import { useRouter } from 'next/router';
-import { createServerComponentClient } from '@supabase/auth-helpers-nextjs';
 import { GetServerSidePropsContext } from 'next';
+import { createServerSupabaseClient } from '@supabase/auth-helpers-nextjs';
 
 // 🔐 SSR: Session restoration from magic link
 export async function getServerSideProps(ctx: GetServerSidePropsContext) {
-  const supabase = createServerComponentClient({
-    cookies: {
-      get: (key: string) => ctx.req.cookies[key] || undefined,
-    },
-  });
+  const supabase = createServerSupabaseClient(ctx);
 
   const {
     data: { session },
@@ -28,6 +24,7 @@ export async function getServerSideProps(ctx: GetServerSidePropsContext) {
   return {
     props: {
       initialSession: session,
+      user: session.user,
     },
   };
 }
@@ -36,22 +33,15 @@ export default function Dashboard() {
   const user = useUser();
   const router = useRouter();
 
-  // Bounce to /login if not signed in
   useEffect(() => {
     if (user === null) {
       router.replace('/login');
     }
   }, [user, router]);
 
-  // Loading state during hydration
-  if (user === undefined) {
-    return <p>Loading user...</p>;
-  }
-
-  // If redirecting, render nothing to avoid flicker
+  if (user === undefined) return <p>Loading user...</p>;
   if (user === null) return null;
 
-  // Signed in
   return (
     <main className="min-h-screen bg-[#F5F2EA]">
       <header className="flex items-center justify-between p-4">
