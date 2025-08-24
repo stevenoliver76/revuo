@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { supabase } from '../lib/supabase';
+import { supabase } from '../../lib/supabase';
 
 const QUESTIONS: { [key: string]: string } = {
   q1: 'Have there been any recent changes to your personal or financial situation?',
