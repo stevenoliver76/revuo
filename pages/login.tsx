@@ -16,10 +16,12 @@ export default function LoginPage() {
     e.preventDefault();
     setMessage('');
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    const { error } = await supabase.auth.signInWithOtp({
+  email,
+  options: {
+    emailRedirectTo: `${process.env.NEXT_PUBLIC_BASE_URL}/dashboard`,  // ✅ NOT just the base URL
+  },
+});
 
     if (error) {
       console.error(error.message);
