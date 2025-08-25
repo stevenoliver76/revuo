@@ -96,7 +96,7 @@ export default function AddClientPage() {
             className="w-full px-4 py-2 border border-gray-300 rounded mb-4"
           />
 
-          <label className="text-sm font-medium text-gray-700 mb-1">Next review due date</label>
+          <label className="text-sm font-medium text-gray-700 mb-1">Next review date</label>
           <input
             type="date"
             value={reviewDueDate}
