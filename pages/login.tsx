@@ -16,11 +16,9 @@ export default function LoginPage() {
     e.preventDefault();
     setMessage('');
 
-    const { error } = await supabase.auth.signInWithOtp({
+    const { error } = await supabase.auth.signInWithPassword({
   email,
-  options: {
-    emailRedirectTo: `${process.env.NEXT_PUBLIC_BASE_URL}/dashboard`,  // ✅ NOT just the base URL
-  },
+  password,
 });
 
     if (error) {
