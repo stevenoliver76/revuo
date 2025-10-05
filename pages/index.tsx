@@ -10,8 +10,8 @@ export default function HomePage() {
             <Image
               src="/revuo-logo.png"
               alt="Revuo Logo"
-              width={80}
-              height={80}
+              width={100}
+              height={100}
               className="h-20 ml-4"
             />
           </div>
@@ -58,7 +58,7 @@ export default function HomePage() {
             <div className="relative">
               <div className="absolute -inset-4 bg-[#111827] rounded-xl opacity-10"></div>
               <Image
-                src="/dashboard-placeholder.jpg"
+                src="/dashboard-placeholder.png"
                 alt="Financial Dashboard"
                 width={640}
                 height={360}
@@ -131,7 +131,7 @@ export default function HomePage() {
           </div>
           <div className="md:w-1/2 flex justify-center">
             <Image
-              src="/ai-placeholder.jpg"
+              src="/ai-placeholder.png"
               alt="AI Assistant"
               width={640}
               height={360}
